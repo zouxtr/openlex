@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenLex — Loading</title>
+    <script>
+      (function () {
+        var segmentsToKeep = 0;
+        var location = window.location;
+        var base = location.pathname.split('/').slice(0, 1 + segmentsToKeep).join('/');
+        var route = location.pathname.split('/').slice(1 + segmentsToKeep).join('/');
+        var search = location.search
+          ? '&' + location.search.slice(1).replace(/&/g, '~and~')
+          : '';
+        var redirect =
+          location.protocol +
+          '//' +
+          location.host +
+          base +
+          '/?/' +
+          route.replace(/&/g, '~and~') +
+          search +
+          location.hash;
+        window.location.replace(redirect);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to <a href="/">OpenLex</a>...</p>
+  </body>
+</html>

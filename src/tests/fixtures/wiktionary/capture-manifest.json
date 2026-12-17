@@ -1,0 +1,46 @@
+{
+  "capturedAt": "2026-12-17",
+  "license": "CC BY-SA 4.0",
+  "source": "English Wiktionary API (action=parse)",
+  "pages": [
+    {
+      "page": "gehen",
+      "title": "gehen",
+      "revid": 93122342,
+      "url": "https://en.wiktionary.org/w/index.php?title=gehen&oldid=93122342"
+    },
+    {
+      "page": "geht",
+      "title": "geht",
+      "revid": 91847241,
+      "url": "https://en.wiktionary.org/w/index.php?title=geht&oldid=91847241"
+    },
+    {
+      "page": "house (English section only)",
+      "title": "house",
+      "revid": 96321099,
+      "url": "https://en.wiktionary.org/w/index.php?title=house&oldid=96321099",
+      "note": "Trimmed to the English language section for test size"
+    },
+    {
+      "page": "house/translations",
+      "title": "house/translations",
+      "revid": 95866285,
+      "url": "https://en.wiktionary.org/w/index.php?title=house%2Ftranslations&oldid=95866285"
+    },
+    {
+      "page": "Buch (German section only)",
+      "title": "Buch",
+      "revid": 93140670,
+      "url": "https://en.wiktionary.org/w/index.php?title=Buch&oldid=93140670",
+      "note": "Trimmed to the German language section for test size"
+    },
+    {
+      "page": "кон (Bulgarian section only)",
+      "title": "кон",
+      "revid": 96194665,
+      "url": "https://en.wiktionary.org/w/index.php?title=%D0%BA%D0%BE%D0%BD&oldid=96194665",
+      "note": "Trimmed to the Bulgarian language section for test size"
+    }
+  ]
+}

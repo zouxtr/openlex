@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">OpenLex mark</title>
+  <desc id="desc">An open book with blue page lines on a blue field</desc>
+  <rect width="64" height="64" rx="14" fill="#3366cc"/>
+  <path d="M10 17.5c7-2.4 14-1.7 21 2.5v28c-7-4.2-14-4.9-21-2.5V17.5Z" fill="#ffffff"/>
+  <path d="M54 17.5c-7-2.4-14-1.7-21 2.5v28c7-4.2 14-4.9 21-2.5V17.5Z" fill="#ffffff"/>
+  <path d="M32 20v28" stroke="#3366cc" stroke-width="2.5"/>
+  <path d="M16 26h10M16 32h10M16 38h8M38 26h10M38 32h10M38 38h8" stroke="#3366cc" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+</svg>

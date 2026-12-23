@@ -4,6 +4,7 @@ import type {
   SavedItemRecord,
   StoredCustomProviderSettings,
   StoredPreferences,
+  TranslationHistoryRecord,
 } from './schema'
 
 interface OpenLexDatabase extends DBSchema {
@@ -27,10 +28,17 @@ interface OpenLexDatabase extends DBSchema {
     key: string
     value: SavedItemRecord
   }
+  translationHistory: {
+    key: string
+    value: TranslationHistoryRecord
+    indexes: {
+      'by-created': number
+    }
+  }
 }
 
 export const OPENLEX_DATABASE_NAME = 'openlex'
-export const OPENLEX_DATABASE_VERSION = 3
+export const OPENLEX_DATABASE_VERSION = 4
 
 let databasePromise: Promise<IDBPDatabase<OpenLexDatabase>> | null = null
 
@@ -57,6 +65,10 @@ export function getOpenLexDatabase(): Promise<IDBPDatabase<OpenLexDatabase>> {
           }
           if (!database.objectStoreNames.contains('savedItems')) {
             database.createObjectStore('savedItems')
+          }
+          if (!database.objectStoreNames.contains('translationHistory')) {
+            const history = database.createObjectStore('translationHistory')
+            history.createIndex('by-created', 'createdAt')
           }
         },
       },

@@ -62,3 +62,19 @@ export interface SavedItemRecord extends SavedItemSnapshot {
   readonly createdAt: number
   readonly updatedAt: number
 }
+
+export interface TranslationHistoryRecord {
+  readonly id: string
+  readonly pair: LanguagePair
+  readonly sourceText: string
+  readonly translatedText: string
+  readonly providerId: string
+  readonly providerLabel: string
+  readonly providerAttributionName: string
+  readonly chunkCount: number
+  readonly cachedChunks: number
+  readonly providerChunks: number
+  readonly sourceCharacters: number
+  readonly providerCharacters: number
+  readonly createdAt: number
+}

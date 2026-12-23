@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  LanguageProblem,
-  PairProblem,
-  PairSummary,
-} from '../../components/RouteProblems'
-import { getLanguageBySlug, parsePairSlug } from '../../data/languages'
+import { LanguageProblem } from '../../components/RouteProblems'
+import { getLanguageBySlug } from '../../data/languages'
 import { PlannedPage } from './PlannedPage'
 
 function DetailList({ items }: { items: readonly string[] }) {
@@ -31,31 +27,6 @@ function SimplePlannedPage({ title, description, details, children }: SimplePlan
       <p>{description}</p>
       {details ? <DetailList items={details} /> : null}
       {children}
-    </PlannedPage>
-  )
-}
-
-export function TextTranslationRoute() {
-  const { pair: pairSlug = '' } = useParams()
-  const pair = parsePairSlug(pairSlug)
-  if (!pair) return <PairProblem slug={pairSlug} />
-
-  return (
-    <PlannedPage title="Text translation" tab="text">
-      <p>
-        This address is reserved for the free-form text translator. No text is sent to any
-        translation service in this preview.
-      </p>
-      <PairSummary pair={pair} />
-      <h2>What will be here</h2>
-      <DetailList
-        items={[
-          'Sentence-aware input translation with an explicit language-pair selection.',
-          'Progress, cancellation, copy and speech controls with provider attribution.',
-          'A clear machine-translation label, local quota estimate, and offline/quota error states.',
-          'Optional settings for a user-configured CORS-enabled translation engine.',
-        ]}
-      />
     </PlannedPage>
   )
 }
@@ -115,31 +86,6 @@ export function VerbTablesRoute() {
           'Verb search and lemma links for languages whose entries provide inflection tables.',
           'Accessible tables for tenses and persons, including wide and right-to-left layouts.',
           'Form-of queries linked to the lemma, with an explanation when a table is unavailable.',
-        ]}
-      />
-    </PlannedPage>
-  )
-}
-
-export function PhrasebookRoute() {
-  const { pair: pairSlug } = useParams()
-  const pair = pairSlug ? parsePairSlug(pairSlug) : null
-  if (pairSlug && !pair) return <PairProblem slug={pairSlug} />
-
-  return (
-    <PlannedPage title="Phrasebook">
-      <p>
-        The phrasebook will provide reusable situation categories and source phrases, with target
-        text generated through the configured translation provider and labelled as machine
-        translation. No phrase translation is requested in this preview.
-      </p>
-      {pair ? <PairSummary pair={pair} /> : null}
-      <h2>What will be here</h2>
-      <DetailList
-        items={[
-          'Categories such as greetings, travel, food, shopping, directions and emergencies.',
-          'Copy, speak, save and add-to-trainer actions for each phrase.',
-          'Clear source attribution and provider/language labels.',
         ]}
       />
     </PlannedPage>

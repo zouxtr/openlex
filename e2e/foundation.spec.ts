@@ -56,7 +56,9 @@ test('home shell is honest, responsive and accessible', async ({ page }, testInf
   await expect(
     page.getByRole('heading', { level: 1, name: 'Welcome to OpenLex' }),
   ).toBeVisible()
-  await expect(page.getByText('Dictionary available')).toBeVisible()
+  await expect(
+    page.getByText('Dictionary, text translation and phrasebook available'),
+  ).toBeVisible()
   await expect(page.getByText(/not affiliated with PONS or Wikipedia/).first()).toBeVisible()
 
   const headerSearch = page.locator('.site-header').getByRole('search')
@@ -243,7 +245,6 @@ test('planned section routes render honest status notices at their real addresse
   const routes = [
     ['/dictionaries', /Browse dictionaries/],
     ['/verb-tables/german/gehen', /Verb tables/],
-    ['/phrasebook/french-german', /Phrasebook/],
     ['/learn', /Vocabulary trainer/],
     ['/learn/review', /Review session/],
     ['/learn/decks/week-1', /Deck/],

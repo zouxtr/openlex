@@ -112,6 +112,7 @@ const sharedLimiter = new ConcurrencyLimiter(API_POLICY.translation.maxConcurren
 export class LibreTranslateProvider implements TranslationProvider {
   readonly id = 'libretranslate'
   readonly label = 'Custom translation engine'
+  readonly cacheNamespace: string
   readonly attribution = {
     name: 'Configured LibreTranslate-compatible endpoint',
     url: 'https://libretranslate.com/',
@@ -131,6 +132,7 @@ export class LibreTranslateProvider implements TranslationProvider {
     options: LibreTranslateProviderOptions = {},
   ) {
     this.config = parseLibreTranslateConfig(config)
+    this.cacheNamespace = `${this.id}:${this.config.endpoint}`
     this.fetchImpl = options.fetchImpl
     this.limiter = options.limiter ?? sharedLimiter
   }

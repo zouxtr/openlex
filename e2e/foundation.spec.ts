@@ -71,6 +71,12 @@ test('home shell is honest, responsive and accessible', async ({ page }, testInf
   }
 
   await expect(page.locator('.nav-link__status').first()).toHaveText('planned')
+  await expect(
+    page.locator('.sidebar__list a', { hasText: 'Recent lookups' }).locator('.nav-link__status'),
+  ).toHaveCount(0)
+  await expect(
+    page.locator('.sidebar__list a', { hasText: 'Saved words' }).locator('.nav-link__status'),
+  ).toHaveCount(0)
   await expect(page.locator('.page-tabs .tab.is-active')).toContainText('Main page')
   await expectNoHorizontalOverflow(page)
   await analyzeAccessibility(page)
@@ -251,8 +257,6 @@ test('planned section routes render honest status notices at their real addresse
     ['/learn', /Vocabulary trainer/],
     ['/learn/review', /Review session/],
     ['/learn/decks/week-1', /Deck/],
-    ['/recent', /Recent lookups/],
-    ['/saved', /Saved words/],
     ['/about', /About OpenLex/],
     ['/sources', /Sources and licences/],
     ['/settings', /Settings/],

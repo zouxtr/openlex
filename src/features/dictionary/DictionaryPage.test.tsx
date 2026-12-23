@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '../../lib/api/errors'
 import { closeOpenLexDatabase, deleteOpenLexDatabase } from '../../lib/db/database'
+import { listLookupHistory } from '../../lib/db/lookupHistory'
 import { listSavedItems } from '../../lib/db/savedItems'
 import { parseLexicalEntry, type NormalizedLexicalEntry } from '../../lib/lexical/models'
 import {
@@ -422,20 +423,20 @@ describe('dictionary entry experience', () => {
     })
 
     const senseButton = (
-      await screen.findAllByRole('button', { name: /^Save sense:/ })
+      await screen.findAllByRole('button', { name: /^Save to Saved words: sense:/ })
     )[0]!
     await user.click(senseButton)
-    await waitFor(() => expect(senseButton).toHaveTextContent('Saved'))
+    await waitFor(() => expect(senseButton).toHaveTextContent(/^Saved$/))
     expect(senseButton).toBeDisabled()
     await user.click(senseButton)
 
-    const exampleButton = screen.getAllByRole('button', { name: /^Save example:/ })[0]!
+    const exampleButton = screen.getAllByRole('button', { name: /^Save to Saved words: example:/ })[0]!
     await user.click(exampleButton)
-    await waitFor(() => expect(exampleButton).toHaveTextContent('Saved'))
+    await waitFor(() => expect(exampleButton).toHaveTextContent(/^Saved$/))
 
-    const phraseButton = screen.getByRole('button', { name: 'Save phrase: nach Hause gehen' })
+    const phraseButton = screen.getByRole('button', { name: 'Save to Saved words: phrase: nach Hause gehen' })
     await user.click(phraseButton)
-    await waitFor(() => expect(phraseButton).toHaveTextContent('Saved'))
+    await waitFor(() => expect(phraseButton).toHaveTextContent(/^Saved$/))
 
     const saved = await listSavedItems()
     expect(saved).toHaveLength(3)
@@ -616,4 +617,53 @@ describe('dictionary entry experience', () => {
     expect(table).toHaveAttribute('lang', 'ar')
     expect(within(region).getByText('كتب')).toBeInTheDocument()
   })
+  it('records successful lookups once per refresh and ignores failed lookups', async () => {
+    const entry = cloneEntry(getLexicalFixture('de-gehen'), (copy) => {
+      copy.title = 'Haus'
+    })
+    const getEntry = vi.fn(async (term: string) => {
+      if (term === 'Haus') return entry
+      throw new ApiError('not-found', `No mock entry for ${term}.`)
+    })
+    const providers = createMockProviders({ lexical: { getEntry } })
+    const hausHistory = async () =>
+      (await listLookupHistory()).filter((record) => record.term === 'Haus')
+
+    const first = renderApp({
+      initialEntries: ['/translate/german-english/Haus'],
+      providers,
+    })
+    await screen.findByRole('heading', { name: 'English dictionary meanings' })
+    await waitFor(async () => {
+      await expect(hausHistory()).resolves.toHaveLength(1)
+    })
+    const recorded = (await hausHistory())[0]!
+    expect(recorded).toMatchObject({
+      term: 'Haus',
+      language: 'de',
+      pair: { source: 'de', target: 'en' },
+    })
+    first.unmount()
+
+    const second = renderApp({
+      initialEntries: ['/translate/german-english/Haus'],
+      providers,
+    })
+    await screen.findByRole('heading', { name: 'English dictionary meanings' })
+    await waitFor(async () => {
+      const history = await hausHistory()
+      expect(history).toHaveLength(1)
+      expect(history[0]!.updatedAt).toBeGreaterThanOrEqual(recorded.updatedAt)
+    })
+    second.unmount()
+
+    const failed = renderApp({
+      initialEntries: ['/translate/german-english/Fehlt'],
+      providers,
+    })
+    expect(await screen.findByText('No dictionary entry found')).toBeInTheDocument()
+    await expect(hausHistory()).resolves.toHaveLength(1)
+    failed.unmount()
+  })
+
 })

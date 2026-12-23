@@ -5,7 +5,7 @@ import { AppErrorBoundary } from './AppErrorBoundary'
 import { AppearanceMenu } from '../components/AppearanceMenu'
 import { Brand } from '../components/Brand'
 import { CloseIcon, MenuIcon } from '../components/Icons'
-import { Notice } from '../components/Notice'
+import { LocalStorageWarning } from '../components/LocalStorageWarning'
 import { SearchForm } from '../components/SearchForm'
 import { parsePairSlug, pairToSlug } from '../data/languages'
 import {
@@ -23,7 +23,6 @@ export function AppShell() {
   const {
     preferences,
     loaded,
-    storageAvailable,
     announcement,
     setPair,
     toggleRail,
@@ -193,16 +192,7 @@ export function AppShell() {
           inert={mobileDrawerOpen ? true : undefined}
         >
           <main id="main-content" className="content" tabIndex={-1}>
-            {loaded && !storageAvailable ? (
-              <Notice
-                tone="warning"
-                title="Preferences are not being saved"
-                role="status"
-              >
-                This browser is blocking local storage, so appearance and language changes will
-                apply for this visit only. Saved words and training data will not persist here.
-              </Notice>
-            ) : null}
+            <LocalStorageWarning />
             <AppErrorBoundary resetKey={location.pathname}>
               <Outlet />
             </AppErrorBoundary>

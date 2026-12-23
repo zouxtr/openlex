@@ -77,24 +77,6 @@ export function DeckRoute() {
   )
 }
 
-export function RecentRoute() {
-  return (
-    <SimplePlannedPage
-      title="Recent lookups"
-      description="Recent dictionary lookups and successful text translations will be stored only in this browser, with open, delete and clear actions. No history is recorded in this preview."
-    />
-  )
-}
-
-export function SavedRoute() {
-  return (
-    <SimplePlannedPage
-      title="Saved words"
-      description="Saved senses, examples and phrases will support notes, tags, collections, filtering and deletion in local browser storage. No saved-word library is connected in this preview."
-    />
-  )
-}
-
 export function AboutRoute() {
   return (
     <SimplePlannedPage

@@ -40,6 +40,19 @@ export interface StoredCustomProviderSettings {
   readonly apiKey?: string
 }
 
+export interface LocalProfile {
+  readonly version: 1
+  readonly displayName: string
+  readonly updatedAt: number
+}
+
+export interface SavedCollection {
+  readonly id: string
+  readonly name: string
+  readonly createdAt: number
+  readonly updatedAt: number
+}
+
 export type SavedItemKind = 'sense' | 'example' | 'phrase'
 export type SavedItemDestination = 'library' | 'trainer'
 
@@ -59,6 +72,19 @@ export interface SavedItemSnapshot {
 export interface SavedItemRecord extends SavedItemSnapshot {
   readonly id: string
   readonly destinations: readonly SavedItemDestination[]
+  readonly favorite: boolean
+  readonly tags: readonly string[]
+  readonly note: string
+  readonly collectionId: string
+  readonly createdAt: number
+  readonly updatedAt: number
+}
+
+export interface LookupHistoryRecord {
+  readonly id: string
+  readonly term: string
+  readonly language: LanguageCode
+  readonly pair: LanguagePair
   readonly createdAt: number
   readonly updatedAt: number
 }

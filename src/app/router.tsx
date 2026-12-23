@@ -2,13 +2,13 @@ import type { RouteObject } from 'react-router-dom'
 import { AppShell } from './AppShell'
 import { RouteErrorPage } from './RouteErrorPage'
 import { HomePage } from '../features/home/HomePage'
+import { RecentPage } from '../features/history/RecentPage'
+import { LibraryPage } from '../features/library/LibraryPage'
 import {
   AboutRoute,
   DeckRoute,
   LearnReviewRoute,
   LearnRoute,
-  RecentRoute,
-  SavedRoute,
   SettingsRoute,
   SourcesRoute,
 } from '../features/planned/PlannedRoutes'
@@ -38,8 +38,8 @@ export const routes: RouteObject[] = [
       { path: 'learn', element: <LearnRoute /> },
       { path: 'learn/review', element: <LearnReviewRoute /> },
       { path: 'learn/decks/:deckId', element: <DeckRoute /> },
-      { path: 'recent', element: <RecentRoute /> },
-      { path: 'saved', element: <SavedRoute /> },
+      { path: 'recent', element: <RecentPage /> },
+      { path: 'saved', element: <LibraryPage /> },
       { path: 'about', element: <AboutRoute /> },
       { path: 'sources', element: <SourcesRoute /> },
       { path: 'settings', element: <SettingsRoute /> },

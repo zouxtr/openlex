@@ -164,11 +164,11 @@ describe('phrasebook workspace', () => {
     expect(cancel).toHaveBeenCalled()
 
     await user.click(
-      within(card).getByRole('button', { name: 'phrasebook phrase “Hello.”' }),
+      within(card).getByRole('button', { name: 'Save to Saved words: phrasebook phrase “Hello.”' }),
     )
     await waitFor(async () => expect(await getSavedItemCount()).toBe(1))
     expect(
-      within(card).getByRole('button', { name: 'Saved phrasebook phrase “Hello.”' }),
+      within(card).getByRole('button', { name: 'Saved: phrasebook phrase “Hello.”' }),
     ).toBeDisabled()
 
     const addButton = within(card).getByRole('button', {

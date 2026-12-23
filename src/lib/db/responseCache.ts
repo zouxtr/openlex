@@ -1,10 +1,13 @@
 import { APP_RELEASE } from '../../app/release'
+import { ApiError } from '../api/errors'
 import {
-  getOpenLexDatabase,
-} from './database'
-import {
-  ApiError,
-} from '../api/errors'
+  localStoreClear,
+  localStoreCount,
+  localStoreDelete,
+  localStoreEntries,
+  localStoreGet,
+  localStorePut,
+} from './storage'
 import type {
   ApiCacheRecord,
   CacheCategory,
@@ -117,13 +120,12 @@ export async function getCachedResponse<T>(
   parts: ApiCacheKeyParts,
   options: CacheReadOptions = {},
 ): Promise<T | null> {
-  const database = await getOpenLexDatabase()
   const key = buildApiCacheKey(parts)
-  const record: ApiCacheRecord | undefined = await database.get('apiCache', key)
+  const record = await localStoreGet<ApiCacheRecord>('apiCache', key)
   if (!record) return null
   const now = options.now ?? Date.now()
   if (record.schemaVersion !== CACHE_SCHEMA_VERSION || record.expiresAt <= now) {
-    await database.delete('apiCache', key)
+    await localStoreDelete('apiCache', key)
     return null
   }
   return record.value as T
@@ -154,93 +156,73 @@ export async function putCachedResponse(
     expiresAt: now + ttlMs,
     schemaVersion: CACHE_SCHEMA_VERSION,
   }
+  await localStorePut('apiCache', key, record)
 
-  const database = await getOpenLexDatabase()
-  const transaction = database.transaction('apiCache', 'readwrite')
-  await transaction.store.put(record, key)
-
-  let expiredCursor = await transaction.store
-    .index('by-expires')
-    .openCursor(IDBKeyRange.upperBound(now))
-  while (expiredCursor) {
-    await expiredCursor.delete()
-    expiredCursor = await expiredCursor.continue()
-  }
-
-  let count = await transaction.store.count()
-  if (count > maxEntries) {
-    let oldestCursor = await transaction.store.index('by-created').openCursor()
-    while (oldestCursor && count > maxEntries) {
-      await oldestCursor.delete()
-      count -= 1
-      oldestCursor = await oldestCursor.continue()
+  const entries = await localStoreEntries<ApiCacheRecord>('apiCache')
+  const remaining: Array<{ key: string; record: ApiCacheRecord }> = []
+  for (const entry of entries) {
+    if (entry.value.expiresAt <= now) {
+      await localStoreDelete('apiCache', entry.key)
+    } else {
+      remaining.push({ key: entry.key, record: entry.value })
     }
   }
-  await transaction.done
+
+  if (remaining.length > maxEntries) {
+    remaining.sort(
+      (left, right) =>
+        left.record.createdAt - right.record.createdAt || left.key.localeCompare(right.key),
+    )
+    const removeCount = remaining.length - maxEntries
+    for (const entry of remaining.slice(0, removeCount)) {
+      await localStoreDelete('apiCache', entry.key)
+    }
+  }
 }
 
 export async function pruneExpiredApiCache(now = Date.now()): Promise<number> {
-  const database = await getOpenLexDatabase()
-  const transaction = database.transaction('apiCache', 'readwrite')
+  const entries = await localStoreEntries<ApiCacheRecord>('apiCache')
   let deleted = 0
-  let cursor = await transaction.store
-    .index('by-expires')
-    .openCursor(IDBKeyRange.upperBound(now))
-  while (cursor) {
-    await cursor.delete()
-    deleted += 1
-    cursor = await cursor.continue()
+  for (const entry of entries) {
+    if (entry.value.expiresAt <= now) {
+      await localStoreDelete('apiCache', entry.key)
+      deleted += 1
+    }
   }
-  await transaction.done
   return deleted
 }
 
 export async function clearApiCache(filter: CacheClearFilter = {}): Promise<number> {
-  const database = await getOpenLexDatabase()
-  const hasFilter = filter.provider !== undefined || filter.category !== undefined
-  if (!hasFilter) {
-    const transaction = database.transaction('apiCache', 'readwrite')
-    const count = await transaction.store.count()
-    await transaction.store.clear()
-    await transaction.done
-    return count
+  if (filter.provider === undefined && filter.category === undefined) {
+    return localStoreClear('apiCache')
   }
-
-  const transaction = database.transaction('apiCache', 'readwrite')
+  const entries = await localStoreEntries<ApiCacheRecord>('apiCache')
   let deleted = 0
-  let cursor = await transaction.store.openCursor()
-  while (cursor) {
-    const record = cursor.value
+  for (const entry of entries) {
+    const record = entry.value
     const matches =
       (filter.provider === undefined || record.provider === filter.provider) &&
       (filter.category === undefined || record.category === filter.category)
     if (matches) {
-      await cursor.delete()
+      await localStoreDelete('apiCache', entry.key)
       deleted += 1
     }
-    cursor = await cursor.continue()
   }
-  await transaction.done
   return deleted
 }
 
 export async function clearStaleApiCache(): Promise<number> {
-  const database = await getOpenLexDatabase()
-  const transaction = database.transaction('apiCache', 'readwrite')
+  const entries = await localStoreEntries<ApiCacheRecord>('apiCache')
   let deleted = 0
-  let cursor = await transaction.store.openCursor()
-  while (cursor) {
-    if (cursor.value.schemaVersion !== CACHE_SCHEMA_VERSION) {
-      await cursor.delete()
+  for (const entry of entries) {
+    if (entry.value.schemaVersion !== CACHE_SCHEMA_VERSION) {
+      await localStoreDelete('apiCache', entry.key)
       deleted += 1
     }
-    cursor = await cursor.continue()
   }
-  await transaction.done
   return deleted
 }
 
 export async function getApiCacheCount(): Promise<number> {
-  const database = await getOpenLexDatabase()
-  return database.count('apiCache')
+  return localStoreCount('apiCache')
 }

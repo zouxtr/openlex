@@ -5,7 +5,7 @@ import {
   useState,
   type FormEvent,
 } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { usePreferences } from '../../app/PreferencesProvider'
 import { useApiProviders } from '../../app/ProviderContext'
 import { BrowserSpeechButton } from '../../components/BrowserSpeechButton'
@@ -82,6 +82,7 @@ function TextTranslationForm({
 }) {
   useDocumentTitle(`Text translation — ${source.name} to ${target.name}`)
   const navigate = useNavigate()
+  const location = useLocation()
   const { setPair } = usePreferences()
   const { translation } = useApiProviders()
   const generatedId = useId()
@@ -90,7 +91,9 @@ function TextTranslationForm({
   const textareaId = `${generatedId}-text`
   const autoDetectId = `${generatedId}-detect`
 
-  const [text, setText] = useState('')
+  const [text, setText] = useState(
+    () => new URLSearchParams(location.search).get('text') ?? '',
+  )
   const [autoDetect, setAutoDetect] = useState(false)
   const [confirmation, setConfirmation] = useState<SourceLanguageResolution | null>(null)
   const [inputError, setInputError] = useState('')

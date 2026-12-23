@@ -28,8 +28,8 @@ describe('language registry', () => {
       expect(language.translation.length).toBeGreaterThan(0)
       expect(language.speechLocale.length).toBeGreaterThan(0)
       expect(language.capabilities).toEqual({
-        lexical: 'unverified',
-        translation: 'unverified',
+        lexical: 'wiktionary',
+        translation: 'configured-provider',
         speech: 'browser-only',
       })
     }

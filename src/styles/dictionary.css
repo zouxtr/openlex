@@ -563,6 +563,7 @@
   max-width: 100%;
   margin: 8px 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
 }
@@ -573,7 +574,8 @@
 }
 
 .inflection-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   background: var(--bg-page);
   font-size: 0.78rem;
@@ -586,15 +588,16 @@
   background: var(--bg-canvas);
   color: var(--text-muted);
   font-size: 0.76rem;
-  text-align: left;
+  text-align: start;
 }
 
 .inflection-table th,
 .inflection-table td {
   padding: 5px 10px;
   border-bottom: 1px solid var(--border-subtle);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
 .inflection-table th {

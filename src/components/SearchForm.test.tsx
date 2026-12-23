@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   RouterProvider,
@@ -82,5 +82,45 @@ describe('SearchForm suggestions', () => {
       'aria-selected',
       'true',
     )
+  })
+})
+
+describe('SearchForm pair switching', () => {
+  beforeEach(async () => {
+    await deleteOpenLexDatabase()
+  })
+
+  afterAll(async () => {
+    await closeOpenLexDatabase()
+  })
+
+  it('preserves an active term while changing source, target or swapping pairs', async () => {
+    const user = userEvent.setup()
+    const router = createMemoryRouter(
+      [{ path: '/translate/:pair/:term', element: <SearchForm variant="home" /> }],
+      { initialEntries: ['/translate/english-german/Haus'] },
+    )
+    render(
+      <ApiProvidersProvider providers={createMockProviders()}>
+        <PreferencesProvider>
+          <RouterProvider router={router} />
+        </PreferencesProvider>
+      </ApiProvidersProvider>,
+    )
+
+    await user.selectOptions(screen.getByLabelText('Target language'), 'fr')
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/translate/english-french/Haus')
+    })
+
+    await user.selectOptions(screen.getByLabelText('Source language'), 'de')
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/translate/german-french/Haus')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Swap languages' }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/translate/french-german/Haus')
+    })
   })
 })

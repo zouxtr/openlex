@@ -57,7 +57,7 @@ test('home shell is honest, responsive and accessible', async ({ page }, testInf
     page.getByRole('heading', { level: 1, name: 'Welcome to OpenLex' }),
   ).toBeVisible()
   await expect(
-    page.getByText('Dictionary, text translation and phrasebook available'),
+    page.getByText('Dictionary, verb tables, text translation and phrasebook available'),
   ).toBeVisible()
   await expect(page.getByText(/not affiliated with PONS or Wikipedia/).first()).toBeVisible()
 
@@ -208,12 +208,17 @@ test('skip link is the first keyboard stop and moves focus to the content', asyn
 })
 
 test('RTL requested terms preserve direction and reduced motion is honored', async ({ page }) => {
+  await page.route(/^https:\/\/[a-z-]+\.wiktionary\.org\//, async (route) => {
+    await route.fulfill({
+      json: { error: { code: 'missingtitle', info: 'The page does not exist.' } },
+    })
+  })
   await page.setViewportSize({ width: 412, height: 915 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/verb-tables/arabic/كتاب')
 
-  const term = page.locator('.request-summary').getByText('كتاب', { exact: true })
-  await expect(term).toHaveText('كتاب')
+  const term = page.getByRole('heading', { level: 2, name: 'كتاب' })
+  await expect(term).toBeVisible()
   await expect(term).toHaveAttribute('lang', 'ar')
   await expect(term).toHaveAttribute('dir', 'rtl')
 
@@ -243,8 +248,6 @@ test('planned section routes render honest status notices at their real addresse
   page,
 }) => {
   const routes = [
-    ['/dictionaries', /Browse dictionaries/],
-    ['/verb-tables/german/gehen', /Verb tables/],
     ['/learn', /Vocabulary trainer/],
     ['/learn/review', /Review session/],
     ['/learn/decks/week-1', /Deck/],

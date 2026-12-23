@@ -62,8 +62,8 @@ export type LanguageCode = (typeof languageSeeds)[number]['id']
 export type TextDirection = LanguageSeed['direction']
 
 export interface LanguageCapabilities {
-  readonly lexical: 'unverified'
-  readonly translation: 'unverified'
+  readonly lexical: 'wiktionary'
+  readonly translation: 'configured-provider'
   readonly speech: 'browser-only'
 }
 
@@ -97,8 +97,8 @@ export const LANGUAGES: readonly Language[] = Object.freeze(
           ? rest.wiktionaryHeading
           : rest.name,
       capabilities: Object.freeze({
-        lexical: 'unverified' as const,
-        translation: 'unverified' as const,
+        lexical: 'wiktionary' as const,
+        translation: 'configured-provider' as const,
         speech: 'browser-only' as const,
       }),
     })

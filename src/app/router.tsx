@@ -5,19 +5,19 @@ import { HomePage } from '../features/home/HomePage'
 import {
   AboutRoute,
   DeckRoute,
-  DictionariesRoute,
   LearnReviewRoute,
   LearnRoute,
   RecentRoute,
   SavedRoute,
   SettingsRoute,
   SourcesRoute,
-  VerbTablesRoute,
 } from '../features/planned/PlannedRoutes'
+import { DictionariesPage } from '../features/directory/DictionariesPage'
 import { DictionaryPage } from '../features/dictionary/DictionaryPage'
 import { NotFoundPage } from '../features/not-found/NotFoundPage'
 import { PhrasebookPage } from '../features/phrasebook/PhrasebookPage'
 import { TextTranslationPage } from '../features/text/TextTranslationPage'
+import { VerbTablesPage } from '../features/verbs/VerbTablesPage'
 
 export const routes: RouteObject[] = [
   {
@@ -29,10 +29,10 @@ export const routes: RouteObject[] = [
       { path: 'translate/:pair', element: <DictionaryPage /> },
       { path: 'translate/:pair/:term', element: <DictionaryPage /> },
       { path: 'text/:pair', element: <TextTranslationPage /> },
-      { path: 'dictionaries', element: <DictionariesRoute /> },
-      { path: 'verb-tables', element: <VerbTablesRoute /> },
-      { path: 'verb-tables/:language', element: <VerbTablesRoute /> },
-      { path: 'verb-tables/:language/:verb', element: <VerbTablesRoute /> },
+      { path: 'dictionaries', element: <DictionariesPage /> },
+      { path: 'verb-tables', element: <VerbTablesPage /> },
+      { path: 'verb-tables/:language', element: <VerbTablesPage /> },
+      { path: 'verb-tables/:language/:verb', element: <VerbTablesPage /> },
       { path: 'phrasebook', element: <PhrasebookPage /> },
       { path: 'phrasebook/:pair', element: <PhrasebookPage /> },
       { path: 'learn', element: <LearnRoute /> },

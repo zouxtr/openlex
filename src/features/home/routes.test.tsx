@@ -34,7 +34,7 @@ describe('foundation routes with the dictionary connected', () => {
       screen.getByRole('heading', { level: 1, name: 'Welcome to OpenLex' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Dictionary, text translation and phrasebook available'),
+      screen.getByText('Dictionary, verb tables, text translation and phrasebook available'),
     ).toBeInTheDocument()
 
     const heading = screen.getByRole('heading', { name: 'Look up a word' })

@@ -33,7 +33,9 @@ describe('foundation routes with the dictionary connected', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Welcome to OpenLex' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Dictionary available')).toBeInTheDocument()
+    expect(
+      screen.getByText('Dictionary, text translation and phrasebook available'),
+    ).toBeInTheDocument()
 
     const heading = screen.getByRole('heading', { name: 'Look up a word' })
     const homeSearch = heading.closest('section')
@@ -77,16 +79,17 @@ describe('foundation routes with the dictionary connected', () => {
     expect(screen.getByText(/german-german/)).toBeInTheDocument()
   })
 
-  it('renders a planned page for a still-unbuilt registered pair route', () => {
+  it('renders the live text translation workspace for a registered pair route', () => {
     renderApp({ initialEntries: ['/text/french-german'] })
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /Text translation/ }),
+      screen.getByRole('heading', { level: 1, name: 'Text translation' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Not connected yet')).toBeInTheDocument()
-    const summary = screen.getByText('Language pair').closest('dl')
-    expect(summary).not.toBeNull()
-    if (summary) expect(within(summary).getByText('French')).toBeInTheDocument()
+    expect(screen.queryByText('Not connected yet')).not.toBeInTheDocument()
+    const workspace = within(screen.getByRole('main'))
+    expect(workspace.getByLabelText('Source language')).toHaveValue('fr')
+    expect(workspace.getByLabelText('Target language')).toHaveValue('de')
+    expect(workspace.getByLabelText('Text to translate')).toBeInTheDocument()
   })
 
   it('shows a persistent warning and remains usable when IndexedDB is unavailable', async () => {

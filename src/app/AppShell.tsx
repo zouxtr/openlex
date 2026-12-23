@@ -203,7 +203,7 @@ export function AppShell() {
                 apply for this visit only. Saved words and training data will not persist here.
               </Notice>
             ) : null}
-            <AppErrorBoundary key={location.pathname}>
+            <AppErrorBoundary resetKey={location.pathname}>
               <Outlet />
             </AppErrorBoundary>
             <footer className="site-footer">

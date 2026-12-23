@@ -2,7 +2,7 @@
 
 OpenLex is an independent, client-side multilingual dictionary and language-learning web application. It uses a Wikipedia-inspired reading interface and is not affiliated with PONS or Wikipedia. The project has no application backend.
 
-**Current status:** Gate 3 — dictionary experience complete (awaiting gate approval). Dictionary lookup is live against Wiktionary; text translation, conjugation browsing, phrasebook, library pages and the trainer remain planned until their gates are approved. See [`criteria.md`](./criteria.md) for the complete acceptance checklist and gate log.
+**Current status:** Gate 4 — text translation and phrasebook complete (awaiting gate approval). Dictionary lookup is live against Wiktionary; free-form text translation runs in-browser against MyMemory by default or a locally configured LibreTranslate-compatible endpoint, and the phrasebook offers curated CC0 English/German source packs with on-demand, cached machine translation. Conjugation browsing, library pages and the trainer remain planned until their gates are approved. See [`criteria.md`](./criteria.md) for the complete acceptance checklist and gate log.
 
 ## Development
 
@@ -47,6 +47,8 @@ The app uses clean browser routes, so a host must return `/index.html` for unkno
 - `src/lib/db/preferences.ts` — versioned IndexedDB preferences with validation.
 - `src/app/` — router, preference provider, shell, legacy redirect decoder and error boundaries.
 - `src/components/` — original brand mark, search, appearance controls, page tabs, notices and icon primitives.
-- `src/features/` — home, not-found and planned-route pages for the current gate.
+- `src/features/` — home, dictionary, text translation, phrasebook, not-found and planned-route pages for the current gate.
+- `src/lib/translation/` — UTF-8-aware chunking and reconstruction, bounded-concurrency translation sessions, cancellation/retry, and provider-scoped IndexedDB caching.
+- `src/lib/db/` — versioned IndexedDB preferences, cache, saved items and successful translation history repositories.
 - `src/styles/` — light/dark design tokens, Wiki-inspired typography, responsive shell and page layouts.
-- `e2e/` — Playwright foundation checks, including axe accessibility scans and static-route reloads.
+- `e2e/` — Playwright foundation, dictionary and translation checks, including axe accessibility scans, desktop/mobile layout assertions and screenshots.

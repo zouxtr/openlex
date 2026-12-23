@@ -98,13 +98,62 @@ export async function saveItemLocally(input: unknown, now = Date.now()): Promise
   const transaction = database.transaction('savedItems', 'readwrite')
   const existing = await transaction.store.get(id)
   if (existing) {
+    const mergedDestinations = SAVED_ITEM_DESTINATIONS.filter(
+      (destination) =>
+        existing.destinations.includes(destination) ||
+        SAVED_ITEM_DESTINATIONS.includes(destination),
+    )
+    if (mergedDestinations.length === existing.destinations.length) {
+      await transaction.done
+      return { record: existing, created: false }
+    }
+    const updated: SavedItemRecord = {
+      ...existing,
+      destinations: mergedDestinations,
+      updatedAt: now,
+    }
+    await transaction.store.put(updated, id)
     await transaction.done
-    return { record: existing, created: false }
+    return { record: updated, created: false }
   }
   const record: SavedItemRecord = {
     ...snapshot,
     id,
     destinations: SAVED_ITEM_DESTINATIONS,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await transaction.store.put(record, id)
+  await transaction.done
+  return { record, created: true }
+}
+
+export async function addItemToTrainer(input: unknown, now = Date.now()): Promise<SaveResult> {
+  const snapshot = normalizeSavedItemSnapshot(input)
+  const id = buildSavedItemId(snapshot)
+  const database = await getOpenLexDatabase()
+  const transaction = database.transaction('savedItems', 'readwrite')
+  const existing = await transaction.store.get(id)
+  if (existing) {
+    if (existing.destinations.includes('trainer')) {
+      await transaction.done
+      return { record: existing, created: false }
+    }
+    const updated: SavedItemRecord = {
+      ...existing,
+      destinations: SAVED_ITEM_DESTINATIONS.filter(
+        (destination) => destination === 'trainer' || existing.destinations.includes(destination),
+      ),
+      updatedAt: now,
+    }
+    await transaction.store.put(updated, id)
+    await transaction.done
+    return { record: updated, created: false }
+  }
+  const record: SavedItemRecord = {
+    ...snapshot,
+    id,
+    destinations: ['trainer'],
     createdAt: now,
     updatedAt: now,
   }

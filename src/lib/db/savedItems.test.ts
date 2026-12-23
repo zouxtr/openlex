@@ -3,7 +3,9 @@ import { openDB } from 'idb'
 import { closeOpenLexDatabase, deleteOpenLexDatabase } from './database'
 import { loadPreferences, savePreferences } from './preferences'
 import {
+  addItemToTrainer,
   buildSavedItemId,
+  getSavedItem,
   getSavedItemCount,
   listSavedItems,
   normalizeSavedItemSnapshot,
@@ -120,6 +122,34 @@ describe('normalized saved item snapshots', () => {
     const older = await saveItemLocally(snapshot({ senseId: 'sense-1' }), 1_000)
     const newer = await saveItemLocally(snapshot({ senseId: 'sense-2', text: 'home' }), 2_000)
     await expect(listSavedItems()).resolves.toEqual([newer.record, older.record])
+  })
+
+  it('adds phrases to the trainer without duplicating or overwriting library saves', async () => {
+    const phrase = snapshot({
+      kind: 'phrase',
+      term: 'Hello.',
+      text: 'Hello.',
+      translation: 'Hallo.',
+      senseId: undefined,
+      partOfSpeech: undefined,
+      labels: ['phrasebook', 'greetings'],
+      sourceUrl: 'https://github.com/zouxtr/openlex',
+    })
+    const first = await addItemToTrainer(phrase, 1_000)
+    expect(first.created).toBe(true)
+    expect(first.record.destinations).toEqual(['trainer'])
+
+    const second = await addItemToTrainer({ ...phrase }, 2_000)
+    expect(second.created).toBe(false)
+    expect(second.record).toEqual(first.record)
+    await expect(getSavedItemCount()).resolves.toBe(1)
+
+    const saved = await saveItemLocally(phrase, 3_000)
+    expect(saved.created).toBe(false)
+    expect(saved.record.destinations).toEqual(['library', 'trainer'])
+    expect(saved.record.updatedAt).toBe(3_000)
+    await expect(getSavedItem(buildSavedItemId(phrase))).resolves.toEqual(saved.record)
+    await expect(getSavedItemCount()).resolves.toBe(1)
   })
 
   it('upgrades an existing version-2 database without losing preferences', async () => {

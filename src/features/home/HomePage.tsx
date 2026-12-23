@@ -9,8 +9,9 @@ const STATUS_ROWS = [
   ['Interface and language selection', 'Ready'],
   ['Local appearance preferences', 'Ready'],
   ['Dictionary lookup', 'Ready'],
-  ['Text translation', 'Planned'],
-  ['Conjugation and phrasebook', 'Planned'],
+  ['Text translation', 'Ready'],
+  ['Phrasebook', 'Ready'],
+  ['Conjugation', 'Planned'],
   ['Vocabulary trainer', 'Planned'],
 ] as const
 
@@ -29,10 +30,11 @@ export function HomePage() {
         </p>
       </header>
 
-      <Notice tone="info" title="Dictionary available">
-        Dictionary lookup is now connected to Wiktionary. Text translation, conjugation,
-        phrasebook and vocabulary training are still planned. OpenLex is not affiliated with PONS
-        or Wikipedia.
+      <Notice tone="info" title="Dictionary, text translation and phrasebook available">
+        Dictionary lookup is connected to Wiktionary. The text translator and the English/German
+        phrasebook source packs use MyMemory by default, with an optional custom
+        LibreTranslate-compatible endpoint configured locally. Conjugation, library pages and
+        vocabulary training are still planned. OpenLex is not affiliated with PONS or Wikipedia.
       </Notice>
 
       <section className="home-search" aria-labelledby="home-search-heading">
@@ -65,9 +67,11 @@ export function HomePage() {
           <p>
             Dictionary lookup is live for the registered languages, with debounced suggestions,
             normalized senses, examples, pronunciation controls, relations, inflection tables,
-            translation panels and local save actions. Sections marked{' '}
-            <span className="inline-status">planned</span> explain their status honestly rather
-            than presenting unfinished features as available.
+            translation panels and local save actions. The text translator provides chunked,
+            cancellable machine translation with optional browser voice input, and the phrasebook
+            generates cached machine translations from curated CC0 English and German source
+            packs. Sections marked <span className="inline-status">planned</span> explain their
+            status honestly rather than presenting unfinished features as available.
           </p>
         </section>
 

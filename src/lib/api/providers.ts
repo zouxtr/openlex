@@ -17,6 +17,8 @@ export interface TranslationProviderLimits {
 export interface TranslationProvider {
   readonly id: string
   readonly label: string
+  /** Optional non-secret namespace used to keep cache entries separate per endpoint. */
+  readonly cacheNamespace?: string
   readonly attribution: ProviderAttribution
   readonly limits: TranslationProviderLimits
   translate(

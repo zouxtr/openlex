@@ -55,9 +55,7 @@ export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
 
 const PLANNED_SECTIONS = new Set<SectionId>([
   'dictionaries',
-  'text',
   'verbs',
-  'phrasebook',
   'learn',
   'recent',
   'saved',

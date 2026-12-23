@@ -23,7 +23,7 @@ const runtimeProviders = getRuntimeApiProviders()
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={appQueryClient}>
-      <ApiProvidersProvider providers={runtimeProviders}>
+      <ApiProvidersProvider providers={runtimeProviders} manageTranslationConfig>
         <PreferencesProvider>
           <RouterProvider router={router} />
         </PreferencesProvider>

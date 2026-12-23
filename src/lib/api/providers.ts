@@ -46,4 +46,13 @@ export interface LexicalProvider {
     language: LanguageCode,
     signal?: AbortSignal,
   ): Promise<InflectionSection[]>
+  /**
+   * Optional nearby-title lookup. Providers that cannot supply titles from a
+   * language edition omit this method rather than inventing related words.
+   */
+  getNearbyTitles?(
+    term: string,
+    language: LanguageCode,
+    signal?: AbortSignal,
+  ): Promise<string[]>
 }

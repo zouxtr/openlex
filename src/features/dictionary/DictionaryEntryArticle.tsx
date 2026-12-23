@@ -3,9 +3,11 @@ import type { Language, LanguagePair } from '../../data/languages'
 import { getLanguage } from '../../data/languages'
 import { AudioControl } from '../../components/AudioControl'
 import { BrowserSpeechButton } from '../../components/BrowserSpeechButton'
+import { InflectionTables } from '../../components/InflectionTables'
 import { Notice } from '../../components/Notice'
 import { PageTabs } from '../../components/PageTabs'
 import { SaveItemButton } from '../../components/SaveItemButton'
+import { SourceAttribution } from '../../components/SourceAttribution'
 import type {
   LexicalExample,
   LexicalPartOfSpeech,
@@ -15,6 +17,7 @@ import type {
 } from '../../lib/lexical/models'
 import type { SavedItemSnapshot } from '../../lib/db/schema'
 import { lookupPath, relationLookupPath, reversePair } from './lookupPaths'
+import { NearbyTitlesSection } from './NearbyTitlesSection'
 import { TranslationPanel } from './TranslationPanel'
 
 const RELATION_HEADINGS: Record<LexicalRelationType, string> = {
@@ -394,72 +397,6 @@ function PartOfSpeechSection({
   )
 }
 
-function InflectionTables({
-  entry,
-  source,
-}: {
-  entry: NormalizedLexicalEntry
-  source: Language
-}) {
-  if (entry.inflections.length === 0) return null
-  return (
-    <>
-      {entry.inflections.map((section, index) => (
-        <section
-          className="inflection-section"
-          key={`${section.title}-${index}`}
-          aria-labelledby={`inflection-heading-${index}`}
-        >
-          <h2 id={`inflection-heading-${index}`}>{section.title}</h2>
-          {section.tables.map((table, tableIndex) => (
-            <div
-              className="table-scroll"
-              role="region"
-              aria-label={`${section.title} table ${tableIndex + 1} for ${entry.title}`}
-              tabIndex={0}
-              key={`${section.title}-${tableIndex}`}
-            >
-              <table
-                className="inflection-table"
-                lang={source.code}
-                dir={source.direction}
-              >
-                {table.caption ? <caption>{table.caption}</caption> : null}
-                <tbody>
-                  {table.rows.map((row, rowIndex) => (
-                    <tr key={`row-${rowIndex}`}>
-                      {row.cells.map((cell, cellIndex) =>
-                        cell.header ? (
-                          <th
-                            key={`cell-${cellIndex}`}
-                            scope="row"
-                            colSpan={cell.colspan > 1 ? cell.colspan : undefined}
-                            rowSpan={cell.rowspan > 1 ? cell.rowspan : undefined}
-                          >
-                            {cell.text}
-                          </th>
-                        ) : (
-                          <td
-                            key={`cell-${cellIndex}`}
-                            colSpan={cell.colspan > 1 ? cell.colspan : undefined}
-                            rowSpan={cell.rowspan > 1 ? cell.rowspan : undefined}
-                          >
-                            {cell.text}
-                          </td>
-                        ),
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ))}
-        </section>
-      ))}
-    </>
-  )
-}
-
 function PronunciationBlock({
   entry,
   source,
@@ -496,37 +433,6 @@ function PronunciationBlock({
         <BrowserSpeechButton text={entry.title} language={source} />
       )}
     </div>
-  )
-}
-
-function SourceAttribution({ entry }: { entry: NormalizedLexicalEntry }) {
-  return (
-    <footer className="entry-source">
-      <p>
-        Text adapted from{' '}
-        <a
-          href={entry.source.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          the Wiktionary entry “{entry.source.pageTitle}”
-        </a>
-        {entry.source.revisionId ? ` (revision ${entry.source.revisionId})` : ''}, available
-        under{' '}
-        <a
-          href="https://creativecommons.org/licenses/by-sa/4.0/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          CC BY-SA 4.0
-        </a>
-        .
-      </p>
-      <p>
-        OpenLex normalizes and displays Wiktionary content. It is independent and not affiliated
-        with PONS or Wikimedia.
-      </p>
-    </footer>
   )
 }
 
@@ -718,6 +624,8 @@ export function DictionaryEntryArticle({
           ))}
         </section>
       ) : null}
+
+      <NearbyTitlesSection entryTitle={entry.title} pair={pair} source={source} />
 
       <SourceAttribution entry={entry} />
     </article>

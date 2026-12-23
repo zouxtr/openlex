@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -68,6 +69,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [storageAvailable, setStorageAvailable] = useState(true)
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme)
   const [announcement, setAnnouncement] = useState('')
+  const pairChangedBeforeLoad = useRef(false)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
@@ -83,7 +85,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     void loadPreferences()
       .then((stored) => {
         if (cancelled) return
-        setPreferences(stored)
+        setPreferences((current) =>
+          pairChangedBeforeLoad.current ? { ...stored, pair: current.pair } : stored,
+        )
         setStorageAvailable(true)
         setLoaded(true)
       })
@@ -144,6 +148,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const setPair = useCallback((pair: LanguagePair) => {
     if (pair.source === pair.target) return
+    pairChangedBeforeLoad.current = true
     setPreferences((current) => {
       if (current.pair.source === pair.source && current.pair.target === pair.target) {
         return current
@@ -154,6 +159,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const setSourceLanguage = useCallback((code: LanguageCode) => {
     if (!isLanguageCode(code)) return
+    pairChangedBeforeLoad.current = true
     setPreferences((current) => {
       const pair = withSourceLanguage(current.pair, code)
       return pair === current.pair ? current : { ...current, pair }
@@ -162,6 +168,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const setTargetLanguage = useCallback((code: LanguageCode) => {
     if (!isLanguageCode(code)) return
+    pairChangedBeforeLoad.current = true
     setPreferences((current) => {
       const pair = withTargetLanguage(current.pair, code)
       return pair === current.pair ? current : { ...current, pair }
@@ -169,6 +176,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const swapLanguages = useCallback(() => {
+    pairChangedBeforeLoad.current = true
     setPreferences((current) => ({ ...current, pair: swapLanguagePair(current.pair) }))
   }, [])
 

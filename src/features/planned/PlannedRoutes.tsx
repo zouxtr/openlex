@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { LanguageProblem } from '../../components/RouteProblems'
-import { getLanguageBySlug } from '../../data/languages'
 import { PlannedPage } from './PlannedPage'
 
 function DetailList({ items }: { items: readonly string[] }) {
@@ -27,67 +25,6 @@ function SimplePlannedPage({ title, description, details, children }: SimplePlan
       <p>{description}</p>
       {details ? <DetailList items={details} /> : null}
       {children}
-    </PlannedPage>
-  )
-}
-
-export function DictionariesRoute() {
-  return (
-    <SimplePlannedPage
-      title="Browse dictionaries"
-      description="The pair directory will list only language combinations that a configured provider can actually attempt, with coverage notes and links to each pair."
-      details={[
-        'Language names and scripts from the central registry.',
-        'Pair links that preserve the current term where safe.',
-        'Honest coverage limits instead of a claim of PONS-equivalent editorial depth.',
-      ]}
-    />
-  )
-}
-
-export function VerbTablesRoute() {
-  const { language: languageSlug, verb } = useParams()
-  const language = languageSlug ? getLanguageBySlug(languageSlug) : undefined
-  if (languageSlug && !language) return <LanguageProblem slug={languageSlug} />
-
-  return (
-    <PlannedPage title="Verb tables">
-      <p>
-        This area is reserved for searching verbs and displaying conjugated forms extracted from
-        dictionary entries. No conjugation data is requested in this preview.
-      </p>
-      {language ? (
-        <dl className="request-summary">
-          <div>
-            <dt>Requested language</dt>
-            <dd>
-              <span lang={language.code} dir={language.direction}>
-                {language.name}
-              </span>
-            </dd>
-          </div>
-          {verb ? (
-            <div>
-              <dt>Requested verb</dt>
-              <dd>
-                <span lang={language.code} dir={language.direction}>
-                  {verb}
-                </span>
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      ) : (
-        <p>No language is selected yet. The future lookup form will offer registered languages.</p>
-      )}
-      <h2>What will be here</h2>
-      <DetailList
-        items={[
-          'Verb search and lemma links for languages whose entries provide inflection tables.',
-          'Accessible tables for tenses and persons, including wide and right-to-left layouts.',
-          'Form-of queries linked to the lemma, with an explanation when a table is unavailable.',
-        ]}
-      />
     </PlannedPage>
   )
 }

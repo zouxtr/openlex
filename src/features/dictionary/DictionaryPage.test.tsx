@@ -507,6 +507,58 @@ describe('dictionary entry experience', () => {
     expect(screen.getByRole('link', { name: /the Wiktionary entry/ })).toBeInTheDocument()
   })
 
+  it('shows nearby edition titles only when the provider returns them', async () => {
+    const entry = getLexicalFixture('de-gehen')
+    const getNearbyTitles = vi.fn(async () => ['gehend', 'Geest'])
+    const providers = createMockProviders({
+      lexical: { getEntry: vi.fn(async () => entry), getNearbyTitles },
+    })
+    const first = renderApp({
+      initialEntries: ['/translate/german-english/gehen'],
+      providers,
+    })
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nearby titles in German' }),
+    ).toBeInTheDocument()
+    expect(getNearbyTitles).toHaveBeenCalledWith(
+      'gehen',
+      'de',
+      expect.any(AbortSignal),
+    )
+    const nearbyLink = screen.getByRole('link', { name: 'gehend' })
+    expect(nearbyLink).toHaveAttribute('href', '/translate/german-english/gehend')
+    expect(nearbyLink).toHaveAttribute('lang', 'de')
+    expect(screen.getByText(/not translations, synonyms or related words/)).toBeInTheDocument()
+    first.unmount()
+
+    const emptyNearby = vi.fn(async () => [])
+    const second = renderApp({
+      initialEntries: ['/translate/german-english/gehen'],
+      providers: createMockProviders({
+        lexical: { getEntry: vi.fn(async () => entry), getNearbyTitles: emptyNearby },
+      }),
+    })
+    await waitFor(() => {
+      expect(emptyNearby).toHaveBeenCalledTimes(1)
+    })
+    expect(
+      screen.queryByRole('heading', { name: /Nearby titles/ }),
+    ).not.toBeInTheDocument()
+    second.unmount()
+
+    const third = renderApp({
+      initialEntries: ['/translate/german-english/gehen'],
+      providers: createMockProviders({
+        lexical: { getEntry: vi.fn(async () => entry) },
+      }),
+    })
+    expect(
+      screen.queryByRole('heading', { name: /Nearby titles/ }),
+    ).not.toBeInTheDocument()
+    third.unmount()
+  })
+
   it('updates the URL when Wiktionary returns a canonical redirect title', async () => {
     const entry = getLexicalFixture('de-gehen')
     const getEntry = vi.fn(

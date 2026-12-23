@@ -271,6 +271,69 @@ describe('WiktionaryProvider', () => {
     expect(mock).toHaveBeenCalledTimes(2)
   })
 
+  it('fetches nearby titles from the matching Wiktionary edition with caching and filtering', async () => {
+    const mock = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >(async () =>
+      jsonResponse({
+        query: {
+          allpages: [
+            { title: 'gehen' },
+            { title: 'gehend' },
+            { title: 'gehend' },
+            { title: 'Geest' },
+            { title: 'gegen' },
+            { title: 'gegenüber' },
+            { title: 'gehaben' },
+          ],
+        },
+      }),
+    )
+    const provider = new WiktionaryProvider({
+      fetchImpl: asFetch(mock),
+      nearbyLimit: 3,
+      now: () => FIXED_NOW,
+    })
+
+    await expect(provider.getNearbyTitles('  gehen  ', 'de')).resolves.toEqual([
+      'gehend',
+      'Geest',
+      'gegen',
+    ])
+    const [input] = mock.mock.calls[0]!
+    const url = new URL(String(input))
+    expect(url.hostname).toBe('de.wiktionary.org')
+    expect(url.pathname).toBe('/w/api.php')
+    expect(url.searchParams.get('action')).toBe('query')
+    expect(url.searchParams.get('list')).toBe('allpages')
+    expect(url.searchParams.get('apfrom')).toBe('gehen')
+    expect(url.searchParams.get('aplimit')).toBe('4')
+    expect(url.searchParams.get('apnamespace')).toBe('0')
+    expect(url.searchParams.get('format')).toBe('json')
+    expect(url.searchParams.get('origin')).toBe('*')
+
+    await expect(provider.getNearbyTitles('gehen', 'de')).resolves.toEqual([
+      'gehend',
+      'Geest',
+      'gegen',
+    ])
+    expect(mock).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns no nearby titles when the language edition does not provide them', async () => {
+    const mock = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >(async () => jsonResponse({ query: {} }))
+    const provider = new WiktionaryProvider({
+      fetchImpl: asFetch(mock),
+      now: () => FIXED_NOW,
+    })
+
+    await expect(provider.getNearbyTitles('gehen', 'de')).resolves.toEqual([])
+    await expect(provider.getNearbyTitles('gehen', 'de')).resolves.toEqual([])
+    expect(mock).toHaveBeenCalledTimes(1)
+  })
+
   it('still returns live data when IndexedDB is unavailable', async () => {
     const payload = loadFixture('parse-gehen.json')
     const mock = vi.fn<

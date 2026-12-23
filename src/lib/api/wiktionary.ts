@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { getLanguage, type Language, type LanguageCode } from '../../data/languages'
 import { cancelledError, ApiError, isApiError } from './errors'
 import { RequestCoalescer } from './coalesce'
@@ -24,10 +25,57 @@ export interface WiktionaryProviderOptions {
   readonly limiter?: ConcurrencyLimiter
   readonly apiUrl?: string
   readonly suggestionsLimit?: number
+  readonly nearbyLimit?: number
   readonly now?: () => number
 }
 
 const sharedLimiter = new ConcurrencyLimiter(API_POLICY.wikimedia.maxConcurrent)
+
+const nearbyTitlesResponseSchema = z.looseObject({
+  query: z
+    .looseObject({
+      allpages: z
+        .array(
+          z.looseObject({
+            title: z.string().trim().min(1),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
+  error: z
+    .looseObject({
+      code: z.string(),
+      info: z.string().optional(),
+    })
+    .optional(),
+})
+
+function parseNearbyTitlesResponse(
+  payload: unknown,
+  term: string,
+  limit: number,
+): string[] {
+  const parsed = nearbyTitlesResponseSchema.safeParse(payload)
+  if (!parsed.success) {
+    throw new ApiError('invalid-response', 'The dictionary returned invalid nearby titles.', {
+      provider: 'wiktionary',
+    })
+  }
+  if (!parsed.data.query?.allpages) return []
+  const seen = new Set<string>()
+  const normalizedTerm = term.toLowerCase()
+  const titles: string[] = []
+  for (const page of parsed.data.query.allpages) {
+    const title = page.title.trim()
+    const key = title.toLowerCase()
+    if (!title || key === normalizedTerm || seen.has(key)) continue
+    seen.add(key)
+    titles.push(title)
+    if (titles.length >= limit) break
+  }
+  return titles
+}
 
 function parseOpenSearchResponse(payload: unknown, limit: number): string[] {
   if (
@@ -62,6 +110,7 @@ export class WiktionaryProvider implements LexicalProvider {
   private readonly limiter: ConcurrencyLimiter
   private readonly apiUrl: string
   private readonly suggestionsLimit: number
+  private readonly nearbyLimit: number
   private readonly now: () => number
   private readonly coalescer = new RequestCoalescer()
 
@@ -70,6 +119,7 @@ export class WiktionaryProvider implements LexicalProvider {
     this.limiter = options.limiter ?? sharedLimiter
     this.apiUrl = options.apiUrl ?? WIKTIONARY_API
     this.suggestionsLimit = options.suggestionsLimit ?? API_POLICY.suggestions.limit
+    this.nearbyLimit = options.nearbyLimit ?? 5
     this.now = options.now ?? Date.now
   }
 
@@ -174,6 +224,63 @@ export class WiktionaryProvider implements LexicalProvider {
   ): Promise<InflectionSection[]> {
     const entry = await this.getEntry(term, language, signal)
     return entry.inflections
+  }
+
+  async getNearbyTitles(
+    term: string,
+    language: LanguageCode,
+    signal?: AbortSignal,
+  ): Promise<string[]> {
+    const normalizedTerm = term.trim()
+    if (!normalizedTerm) {
+      throw new ApiError('invalid-request', 'Enter a word to find nearby titles.', {
+        provider: this.id,
+        code: 'empty-term',
+      })
+    }
+    if ([...normalizedTerm].length > 200) {
+      throw new ApiError('invalid-request', 'The dictionary term is too long.', {
+        provider: this.id,
+        code: 'term-too-long',
+      })
+    }
+    const languageInfo = validateApiLanguage(language)
+
+    const parts: ApiCacheKeyParts = {
+      provider: this.id,
+      category: 'nearby',
+      sourceLanguage: language,
+      input: normalizedTerm,
+    }
+
+    return this.cachedRead(parts, signal, async (requestSignal) => {
+      const url = new URL(
+        `https://${languageInfo.wiktionary}.wiktionary.org/w/api.php`,
+      )
+      url.searchParams.set('action', 'query')
+      url.searchParams.set('list', 'allpages')
+      url.searchParams.set('apfrom', normalizedTerm)
+      url.searchParams.set('aplimit', String(this.nearbyLimit + 1))
+      url.searchParams.set('apnamespace', '0')
+      url.searchParams.set('format', 'json')
+      url.searchParams.set('origin', '*')
+
+      const payload = await this.limiter.run(
+        (attemptSignal) =>
+          fetchJson<unknown>(url.toString(), {
+            headers: { Accept: 'application/json' },
+            signal: attemptSignal,
+            provider: this.id,
+            timeoutMs: API_POLICY.wikimedia.timeoutMs,
+            maxRetries: API_POLICY.wikimedia.maxRetries,
+            retryBaseDelayMs: API_POLICY.wikimedia.retryBaseDelayMs,
+            ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}),
+          }),
+        requestSignal,
+      )
+
+      return parseNearbyTitlesResponse(payload, normalizedTerm, this.nearbyLimit)
+    })
   }
 
   private fetchParsePage(pageTitle: string, signal: AbortSignal): Promise<unknown> {

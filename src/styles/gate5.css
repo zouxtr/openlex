@@ -1,0 +1,240 @@
+.directory-page .page-lede,
+.verb-tables-page .page-lede {
+  max-width: 780px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.pair-coverage {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 12px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--border);
+  background: var(--bg-canvas);
+  font-size: 0.8rem;
+}
+
+.pair-coverage > div {
+  display: grid;
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.pair-coverage dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pair-coverage dd {
+  margin: 0;
+}
+
+.pair-directory__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 3px 14px;
+  margin: 8px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.pair-directory__link {
+  display: inline-block;
+  padding: 1px 0;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.directory-term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  margin: 10px 0 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+}
+
+.directory-term__active {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.lexical-field {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lexical-field--grow {
+  flex: 1 1 240px;
+}
+
+.lexical-field label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.lexical-field input,
+.lexical-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-page);
+  color: var(--text);
+  font-size: 0.8125rem;
+}
+
+.lexical-select {
+  width: auto;
+  max-width: 240px;
+}
+
+.verb-search {
+  margin: 14px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+}
+
+.verb-search__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+}
+
+.verb-search__submit {
+  min-height: 36px;
+}
+
+.verb-search__hint {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.verb-entry {
+  margin-top: 18px;
+}
+
+.verb-entry__header {
+  margin-bottom: 10px;
+}
+
+.verb-entry__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.verb-entry__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.verb-entry__links {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+}
+
+.verb-entry__note {
+  margin: 8px 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.language-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 3px 14px;
+  margin: 10px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.language-link-grid a {
+  display: inline-block;
+  padding: 2px 0;
+  font-size: 0.82rem;
+}
+
+.nearby-titles {
+  margin: 20px 0 8px;
+}
+
+.nearby-titles__note {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.nearby-titles__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .pair-directory__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .directory-term,
+  .verb-search {
+    padding: 10px 12px;
+  }
+
+  .lexical-select {
+    max-width: 100%;
+  }
+
+  .pair-coverage > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+}
+
+.pair-groups {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 18px;
+}
+
+.pair-group {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pair-group > summary {
+  padding: 4px 2px;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.pair-group__count {
+  color: var(--text-muted);
+}
+
+.pair-group .pair-directory__grid {
+  margin: 4px 0 10px 18px;
+}

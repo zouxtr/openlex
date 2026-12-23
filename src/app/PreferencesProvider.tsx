@@ -25,6 +25,10 @@ import {
   type TextSizePreference,
   type ThemePreference,
 } from '../lib/db/preferences'
+import {
+  isMemoryStorageFallbackActive,
+  subscribeMemoryStorageFallback,
+} from '../lib/db/memoryStorage'
 
 type ResolvedTheme = 'light' | 'dark'
 
@@ -42,6 +46,7 @@ interface PreferencesContextValue {
   swapLanguages: () => void
   toggleRail: () => void
   setRailCollapsed: (collapsed: boolean) => void
+  reloadPreferences: () => Promise<void>
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null)
@@ -66,10 +71,13 @@ const textSizeAnnouncements: Record<TextSizePreference, string> = {
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES)
   const [loaded, setLoaded] = useState(false)
-  const [storageAvailable, setStorageAvailable] = useState(true)
+  const [storageAvailable, setStorageAvailable] = useState(
+    () => !isMemoryStorageFallbackActive(),
+  )
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme)
   const [announcement, setAnnouncement] = useState('')
   const pairChangedBeforeLoad = useRef(false)
+  const skipNextSaveRef = useRef(false)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
@@ -81,6 +89,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    const unsubscribe = subscribeMemoryStorageFallback(() => {
+      setStorageAvailable(false)
+    })
+    return unsubscribe
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
     void loadPreferences()
       .then((stored) => {
@@ -88,7 +103,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         setPreferences((current) =>
           pairChangedBeforeLoad.current ? { ...stored, pair: current.pair } : stored,
         )
-        setStorageAvailable(true)
+        setStorageAvailable(!isMemoryStorageFallbackActive())
         setLoaded(true)
       })
       .catch(() => {
@@ -102,7 +117,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!loaded || !storageAvailable) return
+    if (!loaded) return
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false
+      return
+    }
     let cancelled = false
     void savePreferences(preferences).catch(() => {
       if (!cancelled) setStorageAvailable(false)
@@ -110,7 +129,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [preferences, loaded, storageAvailable])
+  }, [preferences, loaded])
+
+  const reloadPreferences = useCallback(async () => {
+    const stored = await loadPreferences()
+    skipNextSaveRef.current = true
+    pairChangedBeforeLoad.current = false
+    setPreferences(stored)
+    setStorageAvailable(!isMemoryStorageFallbackActive())
+  }, [])
 
   const resolvedTheme: ResolvedTheme =
     preferences.theme === 'system' ? systemTheme : preferences.theme
@@ -205,6 +232,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       swapLanguages,
       toggleRail,
       setRailCollapsed,
+      reloadPreferences,
     }),
     [
       preferences,
@@ -220,6 +248,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       swapLanguages,
       toggleRail,
       setRailCollapsed,
+      reloadPreferences,
     ],
   )
 

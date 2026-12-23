@@ -98,7 +98,10 @@ describe('foundation routes with the dictionary connected', () => {
     try {
       renderApp({ initialEntries: ['/'] })
 
-      expect(await screen.findByText('Preferences are not being saved')).toBeInTheDocument()
+      expect(
+        await screen.findByText('Browser storage unavailable'),
+      ).toBeInTheDocument()
+      expect(screen.getByText(/work in memory only for this visit and will disappear on\s+reload/)).toBeInTheDocument()
       expect(
         screen.getByRole('heading', { level: 1, name: 'Welcome to OpenLex' }),
       ).toBeInTheDocument()
@@ -106,7 +109,7 @@ describe('foundation routes with the dictionary connected', () => {
       await user.click(screen.getByRole('button', { name: /Appearance/ }))
       await user.click(screen.getByRole('radio', { name: 'Dark' }))
       expect(document.documentElement.dataset.theme).toBe('dark')
-      expect(screen.getByText('Preferences are not being saved')).toBeInTheDocument()
+      expect(screen.getByText('Browser storage unavailable')).toBeInTheDocument()
     } finally {
       vi.unstubAllGlobals()
       document.documentElement.removeAttribute('data-theme')

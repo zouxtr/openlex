@@ -1,16 +1,24 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type {
   ApiCacheRecord,
+  LocalProfile,
+  LookupHistoryRecord,
+  SavedCollection,
   SavedItemRecord,
   StoredCustomProviderSettings,
   StoredPreferences,
   TranslationHistoryRecord,
 } from './schema'
+import { resetMemoryStorage } from './memoryStorage'
 
 interface OpenLexDatabase extends DBSchema {
   preferences: {
     key: 'current'
     value: StoredPreferences
+  }
+  profile: {
+    key: 'current'
+    value: LocalProfile
   }
   apiCache: {
     key: string
@@ -28,6 +36,14 @@ interface OpenLexDatabase extends DBSchema {
     key: string
     value: SavedItemRecord
   }
+  collections: {
+    key: string
+    value: SavedCollection
+  }
+  lookupHistory: {
+    key: string
+    value: LookupHistoryRecord
+  }
   translationHistory: {
     key: string
     value: TranslationHistoryRecord
@@ -38,7 +54,7 @@ interface OpenLexDatabase extends DBSchema {
 }
 
 export const OPENLEX_DATABASE_NAME = 'openlex'
-export const OPENLEX_DATABASE_VERSION = 4
+export const OPENLEX_DATABASE_VERSION = 5
 
 let databasePromise: Promise<IDBPDatabase<OpenLexDatabase>> | null = null
 
@@ -55,6 +71,9 @@ export function getOpenLexDatabase(): Promise<IDBPDatabase<OpenLexDatabase>> {
           if (!database.objectStoreNames.contains('preferences')) {
             database.createObjectStore('preferences')
           }
+          if (!database.objectStoreNames.contains('profile')) {
+            database.createObjectStore('profile')
+          }
           if (!database.objectStoreNames.contains('apiCache')) {
             const cache = database.createObjectStore('apiCache')
             cache.createIndex('by-expires', 'expiresAt')
@@ -65,6 +84,12 @@ export function getOpenLexDatabase(): Promise<IDBPDatabase<OpenLexDatabase>> {
           }
           if (!database.objectStoreNames.contains('savedItems')) {
             database.createObjectStore('savedItems')
+          }
+          if (!database.objectStoreNames.contains('collections')) {
+            database.createObjectStore('collections')
+          }
+          if (!database.objectStoreNames.contains('lookupHistory')) {
+            database.createObjectStore('lookupHistory')
           }
           if (!database.objectStoreNames.contains('translationHistory')) {
             const history = database.createObjectStore('translationHistory')
@@ -91,6 +116,7 @@ export async function closeOpenLexDatabase(): Promise<void> {
 
 export async function deleteOpenLexDatabase(): Promise<void> {
   await closeOpenLexDatabase()
+  resetMemoryStorage()
   if (typeof indexedDB === 'undefined') return
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(OPENLEX_DATABASE_NAME)

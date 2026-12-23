@@ -2,7 +2,7 @@
 
 OpenLex is an independent, client-side multilingual dictionary and language-learning web application. It uses a Wikipedia-inspired reading interface and is not affiliated with PONS or Wikipedia. The project has no application backend.
 
-**Current status:** Gate 5 — conjugation and directory complete (awaiting gate approval). Dictionary lookup is live against Wiktionary; `/verb-tables` opens normalized, accessible conjugation and declension tables with form-of lemma links, missing-table explanations and source attribution; `/dictionaries` lists only provider-capability-valid language pairs with coverage and limits plus term-preserving and reverse-pair links. Nearby-title browsing uses the matching language edition only when it returns titles, otherwise it is omitted. Free-form text translation runs in-browser against MyMemory by default or a locally configured LibreTranslate-compatible endpoint, and the phrasebook offers curated CC0 English/German source packs with on-demand, cached machine translation. Library pages and the trainer remain planned until their gates are approved. See [`criteria.md`](./criteria.md) for the complete acceptance checklist and gate log.
+**Current status:** Gate 6 — Local library complete (awaiting gate approval). Dictionary lookup is live against Wiktionary; `/verb-tables` opens normalized, accessible conjugation and declension tables with form-of lemma links, missing-table explanations and source attribution; `/dictionaries` lists only provider-capability-valid language pairs with coverage and limits plus term-preserving and reverse-pair links. Free-form text translation runs in-browser against MyMemory by default or a locally configured LibreTranslate-compatible endpoint, and the phrasebook offers curated CC0 English/German source packs with on-demand, cached machine translation. `/saved` provides a browser-only library with an optional local profile, saved lexical snapshots, favorites, collections, tags, notes, filters, versioned JSON backup export/import and separate confirmed clear actions; `/recent` lists successful dictionary and text-translation history with fresh lookup links and delete/clear controls. If IndexedDB is unavailable, the app warns clearly and remains usable in memory until reload. The vocabulary trainer and release hardening remain planned until their gates are approved. See [`criteria.md`](./criteria.md) for the complete acceptance checklist and gate log.
 
 ## Development
 
@@ -45,11 +45,11 @@ The app uses clean browser routes, so a host must return `/index.html` for unkno
 - `criteria.md` — requirements, evidence and approval gates.
 - `src/data/languages.ts` — single language registry (slugs, scripts, direction, provider-ready codes, speech locales and capability flags).
 - `src/data/directory.ts` — provider-capability-valid language-pair directory with coverage and limits.
-- `src/lib/db/preferences.ts` — versioned IndexedDB preferences with validation.
+- `src/lib/db/preferences.ts` — versioned IndexedDB preferences with validation and local-store fallback.
 - `src/app/` — router, preference provider, shell, legacy redirect decoder and error boundaries.
 - `src/components/` — original brand mark, search, appearance controls, page tabs, notices, shared inflection tables, source attribution and icon primitives.
-- `src/features/` — home, dictionary, verb tables, dictionary directory, text translation, phrasebook, not-found and planned-route pages for the current gate.
+- `src/features/` — home, dictionary, verb tables, dictionary directory, text translation, phrasebook, saved library, recent history, not-found and planned-route pages for the current gate.
 - `src/lib/translation/` — UTF-8-aware chunking and reconstruction, bounded-concurrency translation sessions, cancellation/retry, and provider-scoped IndexedDB caching.
-- `src/lib/db/` — versioned IndexedDB preferences, cache, saved items and successful translation history repositories.
+- `src/lib/db/` — schema v5 local-store abstraction with memory fallback and repositories for preferences, optional profile, saved items, collections, lookup/translation history, JSON backup/import, cache and custom provider settings.
 - `src/styles/` — light/dark design tokens, Wiki-inspired typography, responsive shell and page layouts.
-- `e2e/` — Playwright foundation, dictionary, verb-table/directory, translation and phrasebook checks, including axe accessibility scans, RTL/wide-table checks, desktop/mobile layout assertions and screenshots.
+- `e2e/` — Playwright foundation, dictionary, verb-table/directory, translation, phrasebook and local-library checks, including axe accessibility scans, RTL/wide-table checks, backup/import and storage-unavailable flows, desktop/mobile layout assertions and screenshots.

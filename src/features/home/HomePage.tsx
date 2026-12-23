@@ -12,6 +12,7 @@ const STATUS_ROWS = [
   ['Text translation', 'Ready'],
   ['Phrasebook', 'Ready'],
   ['Conjugation', 'Ready'],
+  ['Saved library and history', 'Ready'],
   ['Vocabulary trainer', 'Planned'],
 ] as const
 
@@ -34,8 +35,9 @@ export function HomePage() {
         Dictionary lookup and verb tables are connected to Wiktionary, and the dictionary
         directory lists provider-backed language pairs with their coverage limits. The text
         translator and the English/German phrasebook source packs use MyMemory by default, with an
-        optional custom LibreTranslate-compatible endpoint configured locally. Library pages and
-        vocabulary training are still planned. OpenLex is not affiliated with PONS or Wikipedia.
+        optional LibreTranslate-compatible endpoint configured locally. Saved words, collections,
+        lookup history and versioned local backup/restore are available, while the vocabulary
+        trainer is still planned. OpenLex is not affiliated with PONS or Wikipedia.
       </Notice>
 
       <section className="home-search" aria-labelledby="home-search-heading">

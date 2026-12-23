@@ -3,7 +3,7 @@ import {
   type LanguagePair,
 } from '../../data/languages'
 import { ApiError } from '../api/errors'
-import { getOpenLexDatabase } from './database'
+import { localStoreClear, localStoreDelete, localStoreGet, localStoreGetAll, localStorePut } from './storage'
 import type { TranslationHistoryRecord } from './schema'
 
 export interface TranslationHistoryInput {
@@ -82,6 +82,22 @@ export function normalizeTranslationHistoryInput(
   }
 }
 
+export function normalizeTranslationHistoryRecord(
+  input: unknown,
+): TranslationHistoryRecord {
+  if (typeof input !== 'object' || input === null) {
+    throw invalidHistory('The translation history entry is missing.')
+  }
+  const candidate = input as Record<string, unknown>
+  const normalized = normalizeTranslationHistoryInput(candidate)
+  const id = requiredMetadataText(candidate.id, 'id')
+  const createdAt = nonNegativeInteger(candidate.createdAt, 'created timestamp')
+  if (id !== buildTranslationHistoryId(normalized, createdAt)) {
+    throw invalidHistory('The translation history id does not match its record.')
+  }
+  return { ...normalized, id, createdAt }
+}
+
 export function buildTranslationHistoryId(
   input: TranslationHistoryInput,
   createdAt: number,
@@ -101,8 +117,8 @@ export async function saveTranslationHistory(
   now = Date.now(),
 ): Promise<TranslationHistoryRecord> {
   const normalized = normalizeTranslationHistoryInput(input)
-  if (!Number.isFinite(now)) {
-    throw invalidHistory('Translation history timestamp must be finite.')
+  if (!Number.isFinite(now) || now < 0) {
+    throw invalidHistory('Translation history timestamp must be non-negative and finite.')
   }
   const id = buildTranslationHistoryId(normalized, now)
   const record: TranslationHistoryRecord = {
@@ -110,49 +126,36 @@ export async function saveTranslationHistory(
     id,
     createdAt: now,
   }
-  const database = await getOpenLexDatabase()
-  await database.put('translationHistory', record, id)
+  await localStorePut('translationHistory', id, record)
   return record
 }
 
 export async function getTranslationHistory(
   id: string,
 ): Promise<TranslationHistoryRecord | undefined> {
-  const database = await getOpenLexDatabase()
-  return database.get('translationHistory', id)
+  return localStoreGet<TranslationHistoryRecord>('translationHistory', id)
 }
 
 export async function listTranslationHistory(): Promise<TranslationHistoryRecord[]> {
-  const database = await getOpenLexDatabase()
-  const records = await database.getAll('translationHistory')
+  const records = await localStoreGetAll<TranslationHistoryRecord>('translationHistory')
   return records.sort(
     (left, right) => right.createdAt - left.createdAt || left.id.localeCompare(right.id),
   )
 }
 
 export async function deleteTranslationHistory(id: string): Promise<boolean> {
-  const database = await getOpenLexDatabase()
-  const transaction = database.transaction('translationHistory', 'readwrite')
-  const existing = await transaction.store.get(id)
-  if (!existing) {
-    await transaction.done
-    return false
-  }
-  await transaction.store.delete(id)
-  await transaction.done
+  const existing = await localStoreGet<TranslationHistoryRecord>('translationHistory', id)
+  if (!existing) return false
+  await localStoreDelete('translationHistory', id)
   return true
 }
 
 export async function clearTranslationHistory(): Promise<number> {
-  const database = await getOpenLexDatabase()
-  const transaction = database.transaction('translationHistory', 'readwrite')
-  const count = await transaction.store.count()
-  await transaction.store.clear()
-  await transaction.done
-  return count
+  return localStoreClear('translationHistory')
 }
 
 export async function getTranslationHistoryCount(): Promise<number> {
-  const database = await getOpenLexDatabase()
-  return database.count('translationHistory')
+  return localStoreGetAll<TranslationHistoryRecord>('translationHistory').then(
+    (records) => records.length,
+  )
 }

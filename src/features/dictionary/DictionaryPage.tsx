@@ -13,6 +13,7 @@ import {
   type LanguagePair,
 } from '../../data/languages'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { recordLookupHistory } from '../../lib/db/lookupHistory'
 import { DictionaryEntryArticle } from './DictionaryEntryArticle'
 import { describeDictionaryError } from './dictionaryErrors'
 
@@ -82,6 +83,19 @@ function DictionaryLookupRoute({
     location.hash,
     navigate,
   ])
+
+  useEffect(() => {
+    if (!query.data) return
+    const canonicalTerm = query.data.title.trim()
+    if (!canonicalTerm) return
+    void recordLookupHistory({
+      term: canonicalTerm,
+      language: pair.source,
+      pair: { source: pair.source, target: pair.target },
+    }).catch(() => {
+      // History is a convenience feature; a storage failure must not break the entry.
+    })
+  }, [pair.source, pair.target, query.data])
 
   if (!normalizedTerm) {
     return (

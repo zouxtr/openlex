@@ -2,10 +2,8 @@ import {
   DEFAULT_PAIR,
   isLanguagePair,
 } from '../../data/languages'
-import {
-  closeOpenLexDatabase,
-  getOpenLexDatabase,
-} from './database'
+import { closeOpenLexDatabase } from './database'
+import { localStoreGet, localStorePut } from './storage'
 import type {
   Preferences,
   StoredPreferences,
@@ -60,20 +58,15 @@ export function normalizePreferences(input: unknown): Preferences {
 }
 
 export async function loadPreferences(): Promise<Preferences> {
-  const database = await getOpenLexDatabase()
-  const stored: StoredPreferences | undefined = await database.get(
-    'preferences',
-    PREFERENCES_KEY,
-  )
-  if (!stored) return DEFAULT_PREFERENCES
+  const stored = await localStoreGet<StoredPreferences>('preferences', PREFERENCES_KEY)
+  if (!stored || typeof stored !== 'object') return DEFAULT_PREFERENCES
   return normalizePreferences(stored.value)
 }
 
 export async function savePreferences(preferences: Preferences): Promise<void> {
-  const database = await getOpenLexDatabase()
   const normalized = normalizePreferences(preferences)
   const record: StoredPreferences = { version: 1, value: normalized }
-  await database.put('preferences', record, PREFERENCES_KEY)
+  await localStorePut('preferences', PREFERENCES_KEY, record)
 }
 
 export const closePreferencesDatabase = closeOpenLexDatabase

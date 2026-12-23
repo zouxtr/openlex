@@ -224,7 +224,7 @@ function PartPhrases({
               ) : null}
               <Labels labels={phrase.labels} />
               <SaveSnapshotButton
-                ariaLabel={`Save phrase: ${truncateLabel(phrase.text)}`}
+                ariaLabel={`phrase: ${truncateLabel(phrase.text)}`}
                 snapshot={{
                   kind: 'phrase',
                   term: entry.title,
@@ -276,7 +276,7 @@ function SenseItem({
         <Labels labels={sense.labels} />
         <span className="sense-definition__text">{sense.definition}</span>
         <SaveSnapshotButton
-          ariaLabel={`Save sense: ${truncateLabel(sense.definition)}`}
+          ariaLabel={`sense: ${truncateLabel(sense.definition)}`}
           snapshot={{
             kind: 'sense',
             term: entry.title,
@@ -312,7 +312,7 @@ function SenseItem({
               </p>
               <Labels labels={example.labels} />
               <SaveSnapshotButton
-                ariaLabel={`Save example: ${truncateLabel(example.text)}`}
+                ariaLabel={`example: ${truncateLabel(example.text)}`}
                 snapshot={{
                   kind: 'example',
                   term: entry.title,
@@ -585,7 +585,7 @@ export function DictionaryEntryArticle({
                   ) : null}
                   <Labels labels={phrase.labels} />
                   <SaveSnapshotButton
-                    ariaLabel={`Save phrase: ${truncateLabel(phrase.text)}`}
+                    ariaLabel={`phrase: ${truncateLabel(phrase.text)}`}
                     snapshot={{
                       kind: 'phrase',
                       term: entry.title,

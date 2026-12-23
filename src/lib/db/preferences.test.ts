@@ -6,17 +6,9 @@ import {
   normalizePreferences,
   savePreferences,
 } from './preferences'
-import { getOpenLexDatabase } from './database'
+import { getOpenLexDatabase, deleteOpenLexDatabase } from './database'
+import { resetMemoryStorage } from './memoryStorage'
 import type { StoredPreferences } from './schema'
-
-function deleteDatabase(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.deleteDatabase('openlex')
-    request.onsuccess = () => resolve()
-    request.onblocked = () => resolve()
-    request.onerror = () => reject(request.error)
-  })
-}
 
 describe('preferences normalization', () => {
   it('accepts a complete, valid preference object', () => {
@@ -58,13 +50,13 @@ describe('preferences normalization', () => {
 
 describe('preferences persistence', () => {
   beforeEach(async () => {
-    await closePreferencesDatabase()
-    await deleteDatabase()
     vi.unstubAllGlobals()
+    await deleteOpenLexDatabase()
   })
 
   afterAll(async () => {
     await closePreferencesDatabase()
+    resetMemoryStorage()
   })
 
   it('returns defaults when nothing has been saved', async () => {
@@ -110,8 +102,17 @@ describe('preferences persistence', () => {
     expect(loaded).toEqual(DEFAULT_PREFERENCES)
   })
 
-  it('rejects when IndexedDB is unavailable', async () => {
+  it('keeps preferences usable in memory when IndexedDB is unavailable', async () => {
     vi.stubGlobal('indexedDB', undefined)
-    await expect(loadPreferences()).rejects.toThrow('IndexedDB is unavailable')
+    await expect(loadPreferences()).resolves.toEqual(DEFAULT_PREFERENCES)
+
+    const preferences = {
+      theme: 'dark',
+      textSize: 'small',
+      pair: { source: 'es', target: 'it' },
+      railCollapsed: true,
+    } as const
+    await savePreferences(preferences)
+    await expect(loadPreferences()).resolves.toEqual(preferences)
   })
 })

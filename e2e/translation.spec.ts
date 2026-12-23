@@ -185,8 +185,8 @@ test('phrasebook shows attribution, translates on demand, caches after reload an
   await expect(card.getByText(/not an editorial or native-speaker translation/)).toBeVisible()
   await expect(card.getByRole('link', { name: 'MyMemory' })).toBeVisible()
 
-  await card.getByRole('button', { name: 'phrasebook phrase “Hello.”', exact: true }).click()
-  await expect(card.getByRole('button', { name: 'Saved phrasebook phrase “Hello.”', exact: true })).toBeDisabled()
+  await card.getByRole('button', { name: 'Save to Saved words: phrasebook phrase “Hello.”', exact: true }).click()
+  await expect(card.getByRole('button', { name: 'Saved: phrasebook phrase “Hello.”', exact: true })).toBeDisabled()
   await card
     .getByRole('button', { name: 'Add to trainer: phrasebook phrase “Hello.”' })
     .click()
@@ -207,7 +207,7 @@ test('phrasebook shows attribution, translates on demand, caches after reload an
   await expect(
     card.getByText(/This result came from the local translation cache/),
   ).toBeVisible()
-  await expect(card.getByRole('button', { name: 'Saved phrasebook phrase “Hello.”', exact: true })).toBeDisabled()
+  await expect(card.getByRole('button', { name: 'Saved: phrasebook phrase “Hello.”', exact: true })).toBeDisabled()
   await expect(
     card.getByRole('button', { name: 'Added to trainer: phrasebook phrase “Hello.”' }),
   ).toBeDisabled()

@@ -45,16 +45,11 @@ export function SaveItemButton({ snapshot, ariaLabel }: SaveItemButtonProps) {
     status === 'saved'
       ? 'Saved'
       : status === 'saving'
-        ? 'Saving…'
-        : 'Save'
+        ? 'Saving to Saved words…'
+        : 'Save to Saved words'
 
-  const baseLabel = ariaLabel ?? `Save ${snapshot.kind}`
-  const accessibleLabel =
-    status === 'saved'
-      ? `Saved ${baseLabel}`
-      : status === 'saving'
-        ? `Saving… ${baseLabel}`
-        : baseLabel
+  const detail = ariaLabel ?? snapshot.kind
+  const accessibleLabel = `${label}: ${detail}`
 
   return (
     <span className="save-control">

@@ -1,5 +1,9 @@
-import { isLanguageCode, isLanguagePair } from '../../data/languages'
 import { ApiError } from '../api/errors'
+import { createOrUpdateTrainerCard } from './trainer'
+import {
+  buildSavedItemId,
+  normalizeSavedItemSnapshot,
+} from './savedSnapshot'
 import {
   localStoreDelete,
   localStoreEntries,
@@ -11,8 +15,9 @@ import type {
   SavedItemDestination,
   SavedItemKind,
   SavedItemRecord,
-  SavedItemSnapshot,
 } from './schema'
+
+export { buildSavedItemId, normalizeSavedItemSnapshot } from './savedSnapshot'
 
 export interface SaveResult {
   readonly record: SavedItemRecord
@@ -40,77 +45,9 @@ const MAX_TAG_LENGTH = 48
 const MAX_COLLECTION_ID_LENGTH = 120
 
 const SAVED_ITEM_DESTINATIONS: readonly SavedItemDestination[] = ['library', 'trainer']
-const SAVED_ITEM_KINDS: readonly SavedItemKind[] = ['sense', 'example', 'phrase']
 
 function invalidSavedItem(message: string): ApiError {
   return new ApiError('invalid-request', message, { code: 'invalid-saved-item' })
-}
-
-function cleanRequiredText(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function normalizeLabels(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  const unique = new Set<string>()
-  for (const item of value) {
-    const cleaned = cleanRequiredText(item)
-    if (cleaned) unique.add(cleaned)
-  }
-  return [...unique]
-}
-
-function isSafeSourceUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:'
-  } catch {
-    return false
-  }
-}
-
-export function normalizeSavedItemSnapshot(input: unknown): SavedItemSnapshot {
-  if (typeof input !== 'object' || input === null) {
-    throw invalidSavedItem('The saved item is missing.')
-  }
-  const candidate = input as Record<string, unknown>
-  const kind = candidate.kind
-  const language = candidate.language
-  const pair = candidate.pair
-  const term = cleanRequiredText(candidate.term)
-  const text = cleanRequiredText(candidate.text)
-  const sourceUrl = cleanRequiredText(candidate.sourceUrl)
-
-  if (
-    typeof kind !== 'string' ||
-    !SAVED_ITEM_KINDS.includes(kind as SavedItemKind) ||
-    !isLanguageCode(language) ||
-    !isLanguagePair(pair) ||
-    !term ||
-    !text ||
-    !sourceUrl ||
-    !isSafeSourceUrl(sourceUrl)
-  ) {
-    throw invalidSavedItem('The saved item snapshot is incomplete or invalid.')
-  }
-
-  const partOfSpeech = cleanRequiredText(candidate.partOfSpeech)
-  const senseId = cleanRequiredText(candidate.senseId)
-  const translation = cleanRequiredText(candidate.translation)
-  const labels = normalizeLabels(candidate.labels)
-
-  return {
-    kind: kind as SavedItemKind,
-    term,
-    language,
-    pair: { source: pair.source, target: pair.target },
-    ...(partOfSpeech ? { partOfSpeech } : {}),
-    ...(senseId ? { senseId } : {}),
-    text,
-    ...(translation ? { translation } : {}),
-    labels,
-    sourceUrl,
-  }
 }
 
 export function normalizeSavedItemTags(value: unknown): string[] {
@@ -175,20 +112,6 @@ function normalizeTimestamp(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
     ? value
     : fallback
-}
-
-export function buildSavedItemId(snapshot: SavedItemSnapshot): string {
-  return JSON.stringify([
-    snapshot.kind,
-    snapshot.language,
-    snapshot.pair.source,
-    snapshot.pair.target,
-    snapshot.term,
-    snapshot.partOfSpeech ?? '',
-    snapshot.senseId ?? '',
-    snapshot.text,
-    snapshot.translation ?? '',
-  ])
 }
 
 export function normalizeSavedItemRecord(input: unknown): SavedItemRecord {
@@ -278,43 +201,48 @@ export async function addItemToTrainer(input: unknown, now = Date.now()): Promis
   const snapshot = normalizeSavedItemSnapshot(input)
   const id = buildSavedItemId(snapshot)
   const existingRaw = await localStoreGet<unknown>('savedItems', id)
+  let result: SaveResult
   if (existingRaw !== undefined) {
     const existing = readNormalizedRecord(existingRaw)
     if (existing?.destinations.includes('trainer')) {
-      return { record: existing, created: false }
+      result = { record: existing, created: false }
+    } else {
+      const record: SavedItemRecord = {
+        ...(existing ?? {
+          ...snapshot,
+          id,
+          favorite: false,
+          tags: [],
+          note: '',
+          collectionId: '',
+          createdAt: normalizeTimestamp(
+            (existingRaw as { createdAt?: unknown } | null)?.createdAt,
+            now,
+          ),
+        }),
+        destinations: ['library', 'trainer'],
+        updatedAt: now,
+      }
+      await localStorePut('savedItems', id, record)
+      result = { record, created: false }
     }
+  } else {
     const record: SavedItemRecord = {
-      ...(existing ?? {
-        ...snapshot,
-        id,
-        favorite: false,
-        tags: [],
-        note: '',
-        collectionId: '',
-        createdAt: normalizeTimestamp(
-          (existingRaw as { createdAt?: unknown } | null)?.createdAt,
-          now,
-        ),
-      }),
-      destinations: ['library', 'trainer'],
+      ...snapshot,
+      id,
+      destinations: ['trainer'],
+      favorite: false,
+      tags: [],
+      note: '',
+      collectionId: '',
+      createdAt: now,
       updatedAt: now,
     }
     await localStorePut('savedItems', id, record)
-    return { record, created: false }
+    result = { record, created: true }
   }
-  const record: SavedItemRecord = {
-    ...snapshot,
-    id,
-    destinations: ['trainer'],
-    favorite: false,
-    tags: [],
-    note: '',
-    collectionId: '',
-    createdAt: now,
-    updatedAt: now,
-  }
-  await localStorePut('savedItems', id, record)
-  return { record, created: true }
+  await createOrUpdateTrainerCard(snapshot, { now })
+  return result
 }
 
 export async function getSavedItem(id: string): Promise<SavedItemRecord | undefined> {

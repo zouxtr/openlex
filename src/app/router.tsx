@@ -6,12 +6,12 @@ import { RecentPage } from '../features/history/RecentPage'
 import { LibraryPage } from '../features/library/LibraryPage'
 import {
   AboutRoute,
-  DeckRoute,
-  LearnReviewRoute,
-  LearnRoute,
   SettingsRoute,
   SourcesRoute,
 } from '../features/planned/PlannedRoutes'
+import { DeckPage } from '../features/trainer/DeckPage'
+import { ReviewPage } from '../features/trainer/ReviewPage'
+import { TrainerPage } from '../features/trainer/TrainerPage'
 import { DictionariesPage } from '../features/directory/DictionariesPage'
 import { DictionaryPage } from '../features/dictionary/DictionaryPage'
 import { NotFoundPage } from '../features/not-found/NotFoundPage'
@@ -35,9 +35,9 @@ export const routes: RouteObject[] = [
       { path: 'verb-tables/:language/:verb', element: <VerbTablesPage /> },
       { path: 'phrasebook', element: <PhrasebookPage /> },
       { path: 'phrasebook/:pair', element: <PhrasebookPage /> },
-      { path: 'learn', element: <LearnRoute /> },
-      { path: 'learn/review', element: <LearnReviewRoute /> },
-      { path: 'learn/decks/:deckId', element: <DeckRoute /> },
+      { path: 'learn', element: <TrainerPage /> },
+      { path: 'learn/review', element: <ReviewPage /> },
+      { path: 'learn/decks/:deckId', element: <DeckPage /> },
       { path: 'recent', element: <RecentPage /> },
       { path: 'saved', element: <LibraryPage /> },
       { path: 'about', element: <AboutRoute /> },

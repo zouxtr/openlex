@@ -7,6 +7,9 @@ export const LOCAL_STORE_NAMES = [
   'translationHistory',
   'providerSettings',
   'apiCache',
+  'trainerDecks',
+  'trainerCards',
+  'trainerReviews',
 ] as const
 
 export type LocalStoreName = (typeof LOCAL_STORE_NAMES)[number]

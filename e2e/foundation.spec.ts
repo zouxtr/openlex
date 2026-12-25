@@ -254,9 +254,6 @@ test('planned section routes render honest status notices at their real addresse
   page,
 }) => {
   const routes = [
-    ['/learn', /Vocabulary trainer/],
-    ['/learn/review', /Review session/],
-    ['/learn/decks/week-1', /Deck/],
     ['/about', /About OpenLex/],
     ['/sources', /Sources and licences/],
     ['/settings', /Settings/],

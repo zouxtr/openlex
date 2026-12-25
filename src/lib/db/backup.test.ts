@@ -7,7 +7,7 @@ import {
   parseBackup,
   parseBackupJson,
   serializeBackup,
-  type LocalBackupData,
+  type LocalBackupInput,
 } from './backup'
 import { createCollection, listCollections } from './collections'
 import { closeOpenLexDatabase, deleteOpenLexDatabase } from './database'
@@ -31,6 +31,14 @@ import type {
   SavedItemRecord,
   SavedItemSnapshot,
 } from './schema'
+import {
+  createOrUpdateTrainerCard,
+  createTrainerDeck,
+  listTrainerCards,
+  listTrainerDecks,
+  listTrainerReviews,
+  reviewTrainerCard,
+} from './trainer'
 import {
   listTranslationHistory,
   saveTranslationHistory,
@@ -56,7 +64,7 @@ const snapshot: SavedItemSnapshot = {
   sourceUrl: 'https://en.wiktionary.org/w/index.php?title=Haus&oldid=123',
 }
 
-const emptyData: LocalBackupData = {
+const emptyData: LocalBackupInput = {
   preferences,
   profile: null,
   collections: [],
@@ -103,7 +111,7 @@ function savedRecord(overrides: Partial<SavedItemRecord> = {}): SavedItemRecord 
 }
 
 describe('OpenLex backup envelope', () => {
-  it('round-trips version 2 data with only user-owned records', () => {
+  it('round-trips version 3 data with only user-owned records', () => {
     const record = savedRecord()
     const backup = createBackup(
       {
@@ -158,8 +166,11 @@ describe('OpenLex backup envelope', () => {
     const parsed = JSON.parse(text) as Record<string, unknown>
     expect(parsed).toMatchObject({
       format: 'openlex-backup',
-      version: 2,
+      version: 3,
       exportedAt: '2026-12-17T00:00:00.000Z',
+      trainerDecks: [],
+      trainerCards: [],
+      trainerReviews: [],
     })
     expect(text).not.toContain('apiKey')
     expect(text).not.toContain('endpoint')
@@ -174,10 +185,13 @@ describe('OpenLex backup envelope', () => {
       'savedItems',
       'lookupHistory',
       'translationHistory',
+      'trainerDecks',
+      'trainerCards',
+      'trainerReviews',
     ])
   })
 
-  it('validates and upgrades legacy version 1 backups explicitly', () => {
+  it('validates and upgrades legacy version 1 and version 2 backups explicitly', () => {
     const legacy = {
       format: 'openlex-backup',
       version: 1,
@@ -186,7 +200,7 @@ describe('OpenLex backup envelope', () => {
     }
     expect(parseBackup(legacy)).toEqual({
       format: 'openlex-backup',
-      version: 2,
+      version: 3,
       exportedAt: legacy.exportedAt,
       preferences,
       profile: null,
@@ -194,6 +208,27 @@ describe('OpenLex backup envelope', () => {
       savedItems: [],
       lookupHistory: [],
       translationHistory: [],
+      trainerDecks: [],
+      trainerCards: [],
+      trainerReviews: [],
+    })
+    const legacyV2 = {
+      format: 'openlex-backup',
+      version: 2,
+      exportedAt: '2026-12-18T00:00:00.000Z',
+      preferences,
+      profile: null,
+      collections: [],
+      savedItems: [savedRecord()],
+      lookupHistory: [],
+      translationHistory: [],
+    }
+    expect(parseBackup(legacyV2)).toMatchObject({
+      version: 3,
+      savedItems: [savedRecord()],
+      trainerDecks: [],
+      trainerCards: [],
+      trainerReviews: [],
     })
     expectInvalidInput(() => parseBackup({ ...legacy, extra: true }))
     expectInvalidInput(() => parseBackup({ ...legacy, version: 99 }))
@@ -205,7 +240,7 @@ describe('OpenLex backup envelope', () => {
 
     const valid = createBackup(emptyData, '2026-12-17T00:00:00.000Z')
     const checks: unknown[] = [
-      { ...valid, version: 3 },
+      { ...valid, version: 4 },
       { ...valid, version: undefined },
       { ...valid, unexpected: true },
       { ...valid, format: 'other' },
@@ -218,6 +253,15 @@ describe('OpenLex backup envelope', () => {
       {
         ...valid,
         savedItems: [{ ...savedRecord(), sourceUrl: 'javascript:alert(1)' }],
+      },
+      {
+        ...valid,
+        savedItems: [
+          {
+            ...savedRecord(),
+            audio: [{ url: 'https://example.test/untrusted.mp3' }],
+          },
+        ],
       },
       {
         ...valid,
@@ -324,7 +368,7 @@ describe('local backup export and import', () => {
     )
 
     const backup = await createLocalBackup('2026-12-20T00:00:00.000Z')
-    expect(backup.version).toBe(2)
+    expect(backup.version).toBe(3)
     expect(backup.preferences).toEqual(preferences)
     expect(backup.profile).toMatchObject({ displayName: 'Ada' })
     expect(backup.collections).toEqual([collection])
@@ -576,6 +620,105 @@ describe('local backup export and import', () => {
       endpoint: 'https://translate.example/api',
       apiKey: 'secret-key',
     })
+  })
+
+  it('round-trips trainer decks, cards and reviews and avoids duplicate cards on repeated imports', async () => {
+    const deck = await createTrainerDeck({ name: 'Travel' }, 1_000)
+    const created = await createOrUpdateTrainerCard(
+      {
+        ...snapshot,
+        audio: [
+          {
+            url: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/De-Haus.ogg',
+            mimeType: 'audio/ogg',
+          },
+        ],
+      },
+      { deckId: deck.id, now: 2_000 },
+    )
+    const reviewed = await reviewTrainerCard(
+      created.card.id,
+      { rating: 'good', mode: 'typed', correct: true },
+      3_000,
+    )
+
+    const backup = await createLocalBackup('2026-12-20T00:00:00.000Z')
+    expect(backup.version).toBe(3)
+    expect(backup.trainerDecks).toEqual([deck])
+    expect(backup.trainerCards).toEqual([reviewed.card])
+    expect(backup.trainerReviews).toEqual([reviewed.review])
+    const text = serializeBackup(backup)
+    expect(parseBackup(text)).toEqual(backup)
+
+    await deleteOpenLexDatabase()
+    const firstImport = await importLocalBackup(text, { conflict: 'skip' })
+    expect(firstImport).toMatchObject({
+      trainerDecks: { added: 1, replaced: 0, skipped: 0 },
+      trainerCards: { added: 1, replaced: 0, skipped: 0 },
+      trainerReviews: { added: 1, replaced: 0, skipped: 0 },
+      totalAdded: 3,
+    })
+    expect(await listTrainerDecks()).toEqual([deck])
+    expect(await listTrainerCards()).toEqual([reviewed.card])
+    expect(await listTrainerReviews()).toEqual([reviewed.review])
+
+    const repeated = await importLocalBackup(text, { conflict: 'skip' })
+    expect(repeated).toMatchObject({
+      trainerDecks: { added: 0, replaced: 0, skipped: 1 },
+      trainerCards: { added: 0, replaced: 0, skipped: 1 },
+      trainerReviews: { added: 0, replaced: 0, skipped: 1 },
+      totalAdded: 0,
+      totalSkipped: 3,
+    })
+    expect(await listTrainerCards()).toHaveLength(1)
+
+    const replaced = await importLocalBackup(text, { conflict: 'replace' })
+    expect(replaced.trainerCards).toEqual({ added: 0, replaced: 1, skipped: 0 })
+    expect(await listTrainerCards()).toHaveLength(1)
+  })
+
+  it('rejects trainer backups with missing deck references or conflicting deck names before writes', async () => {
+    const deck = await createTrainerDeck({ name: 'Travel' }, 1_000)
+    const created = await createOrUpdateTrainerCard(snapshot, {
+      deckId: deck.id,
+      now: 2_000,
+    })
+    expectInvalidInput(() =>
+      createBackup(
+        {
+          ...emptyData,
+          trainerCards: [created.card],
+        },
+        '2026-12-20T00:00:00.000Z',
+      ),
+    )
+    expectInvalidInput(() => parseBackup({
+      ...createBackup(
+        {
+          ...emptyData,
+          trainerDecks: [deck],
+          trainerCards: [created.card],
+        },
+        '2026-12-20T00:00:00.000Z',
+      ),
+      trainerCards: [{ ...created.card, audio: [{ url: 'https://example.test/a.mp3' }] }],
+    }))
+
+    await deleteOpenLexDatabase()
+    await createTrainerDeck({ name: 'taken' }, 1_000)
+    const conflicting = createBackup(
+      {
+        ...emptyData,
+        trainerDecks: [
+          { id: 'other-deck', name: 'Taken', createdAt: 2_000, updatedAt: 2_000 },
+        ],
+      },
+      '2026-12-20T00:00:00.000Z',
+    )
+    await expect(
+      importLocalBackup(serializeBackup(conflicting), { conflict: 'skip' }),
+    ).rejects.toMatchObject({ kind: 'invalid-request' })
+    expect((await listTrainerDecks()).map((entry) => entry.name)).toEqual(['taken'])
   })
 
   it('clears only history when requested separately from cache and saved data', async () => {

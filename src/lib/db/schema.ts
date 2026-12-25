@@ -66,6 +66,7 @@ export interface SavedItemSnapshot {
   readonly text: string
   readonly translation?: string
   readonly labels: readonly string[]
+  readonly audio?: readonly TrainerAudioReference[]
   readonly sourceUrl: string
 }
 
@@ -104,3 +105,56 @@ export interface TranslationHistoryRecord {
   readonly providerCharacters: number
   readonly createdAt: number
 }
+
+export type TrainerRating = 'again' | 'hard' | 'good' | 'easy'
+export type TrainerMode = 'flashcard' | 'multiple-choice' | 'typed' | 'listening'
+
+export interface TrainerAudioReference {
+  readonly url: string
+  readonly mimeType?: string
+  readonly title?: string
+  readonly provider?: string
+}
+
+export interface TrainerScheduling {
+  readonly repetitions: number
+  readonly intervalDays: number
+  readonly easeFactor: number
+  readonly dueAt: number
+  readonly lapses: number
+  readonly lastReviewedAt?: number
+  readonly lastRating?: TrainerRating
+}
+
+export interface TrainerDeck {
+  readonly id: string
+  readonly name: string
+  readonly createdAt: number
+  readonly updatedAt: number
+}
+
+export interface TrainerCard {
+  readonly id: string
+  readonly deckId: string
+  readonly source: SavedItemSnapshot
+  readonly front: string
+  readonly back: string
+  readonly context: string
+  readonly audio: readonly TrainerAudioReference[]
+  readonly suspended: boolean
+  readonly createdAt: number
+  readonly updatedAt: number
+  readonly scheduling: TrainerScheduling
+}
+
+export interface TrainerReviewRecord {
+  readonly id: string
+  readonly cardId: string
+  readonly deckId: string
+  readonly mode: TrainerMode
+  readonly rating: TrainerRating
+  readonly reviewedAt: number
+  readonly wasNew: boolean
+  readonly correct: boolean
+}
+

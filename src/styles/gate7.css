@@ -1,0 +1,437 @@
+.trainer-page .page-lede {
+  max-width: 800px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.trainer-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+}
+
+.trainer-deck-list,
+.trainer-card-list,
+.trainer-saved-list {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trainer-deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+}
+
+.trainer-deck__body {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.trainer-deck__name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.trainer-deck__counts {
+  margin: 3px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.trainer-deck__actions,
+.trainer-card-row__actions,
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.trainer-deck__actions a,
+.trainer-card-row__actions a {
+  text-decoration: none;
+}
+
+.trainer-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.trainer-stats__grid > div {
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+}
+
+.trainer-stats__grid dt {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.trainer-stats__grid dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.trainer-progress progress,
+.trainer-review-progress progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--link);
+}
+
+.trainer-deck-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.trainer-deck-controls .library-inline-form {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.trainer-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+}
+
+.trainer-card-row.is-suspended {
+  border-style: dashed;
+  opacity: 0.84;
+}
+
+.trainer-card-row__body {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.trainer-card-row__front {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.trainer-card-row__badge {
+  padding: 1px 6px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+.trainer-card-row__back,
+.trainer-card-row__context,
+.trainer-card-row__meta {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.trainer-card-row__meta {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.trainer-card-row__actions {
+  align-items: flex-start;
+}
+
+.trainer-saved-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+}
+
+.trainer-saved-item__body {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.trainer-saved-item__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.trainer-saved-item__text,
+.trainer-saved-item__meta {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.trainer-saved-item__meta {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.trainer-mode-picker {
+  margin: 12px 0;
+}
+
+.trainer-mode-picker__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trainer-mode-button.is-active {
+  border-color: var(--link);
+  background: var(--link);
+  color: var(--bg-page);
+}
+
+.trainer-review-progress {
+  margin: 12px 0;
+}
+
+.trainer-review-progress__text {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.trainer-review-card,
+.trainer-complete,
+.trainer-empty {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+}
+
+.trainer-review-card__label {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.trainer-review-card__prompt,
+.trainer-review-card__back {
+  margin: 4px 0 12px;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.trainer-review-card__context {
+  margin: 6px 0;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.trainer-review-card__keys {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.trainer-ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.trainer-options {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.trainer-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-page);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.trainer-option:hover:not(:disabled) {
+  border-color: var(--link);
+}
+
+.trainer-option:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.trainer-option:disabled {
+  cursor: default;
+}
+
+.trainer-option.is-correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.trainer-option.is-incorrect {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.trainer-feedback {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--border);
+  background: var(--bg-page);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.trainer-feedback.is-correct {
+  border-left-color: var(--success);
+  background: var(--success-bg);
+}
+
+.trainer-feedback.is-incorrect,
+.trainer-feedback.is-near-miss {
+  border-left-color: var(--danger);
+  background: var(--warning-bg);
+}
+
+.trainer-feedback.is-near-miss {
+  border-left-color: var(--warning);
+}
+
+.trainer-typed {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.trainer-listening {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.trainer-listening__retained,
+.trainer-listening__fallback {
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-page);
+}
+
+.trainer-listening__retained p,
+.trainer-listening__fallback p {
+  margin: 6px 0 0;
+}
+
+.trainer-save-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 720px) {
+  .trainer-deck,
+  .trainer-card-row,
+  .trainer-saved-item {
+    display: block;
+  }
+
+  .trainer-deck__actions,
+  .trainer-card-row__actions,
+  .trainer-saved-item > button {
+    margin-top: 8px;
+  }
+
+  .trainer-review-card,
+  .trainer-complete,
+  .trainer-empty {
+    padding: 12px;
+  }
+
+  .trainer-review-card__prompt,
+  .trainer-review-card__back {
+    font-size: 1.28rem;
+  }
+}

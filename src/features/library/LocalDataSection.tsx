@@ -24,6 +24,9 @@ const EMPTY_SUMMARY: LocalDataSummary = {
   lookupHistory: 0,
   translationHistory: 0,
   apiCache: 0,
+  trainerDecks: 0,
+  trainerCards: 0,
+  trainerReviews: 0,
   hasProfile: false,
   hasPreferences: false,
   hasProviderSettings: false,
@@ -115,7 +118,11 @@ export function LocalDataSection({
           backup.savedItems.length,
           'saved word',
           'saved words',
-        )}, ${plural(backup.collections.length, 'collection', 'collections')} and ${plural(
+        )}, ${plural(backup.collections.length, 'collection', 'collections')}, ${plural(
+          backup.trainerCards.length,
+          'trainer card',
+          'trainer cards',
+        )} and ${plural(
           backup.lookupHistory.length + backup.translationHistory.length,
           'history entry',
           'history entries',
@@ -195,7 +202,7 @@ export function LocalDataSection({
     await reloadPreferences()
     setTranslationProvider(createDefaultTranslationProvider())
     setStatus(
-      'Cleared all OpenLex local data in this browser, including preferences, profile, saved words, collections, history, cached responses and custom provider settings. Appearance and language pair were reset to defaults.',
+      'Cleared all OpenLex local data in this browser, including preferences, profile, saved words, collections, trainer decks, cards and reviews, history, cached responses and custom provider settings. Appearance and language pair were reset to defaults.',
     )
     await Promise.all([refreshSummary(), onChanged()])
   }
@@ -203,6 +210,9 @@ export function LocalDataSection({
   const hasAnyData =
     summary.savedItems > 0 ||
     summary.collections > 0 ||
+    summary.trainerDecks > 0 ||
+    summary.trainerCards > 0 ||
+    summary.trainerReviews > 0 ||
     summary.lookupHistory > 0 ||
     summary.translationHistory > 0 ||
     summary.apiCache > 0 ||
@@ -244,6 +254,18 @@ export function LocalDataSection({
               <dd>{summary.translationHistory}</dd>
             </div>
             <div>
+              <dt>Trainer decks</dt>
+              <dd>{summary.trainerDecks}</dd>
+            </div>
+            <div>
+              <dt>Trainer cards</dt>
+              <dd>{summary.trainerCards}</dd>
+            </div>
+            <div>
+              <dt>Trainer reviews</dt>
+              <dd>{summary.trainerReviews}</dd>
+            </div>
+            <div>
               <dt>Cached responses</dt>
               <dd>{summary.apiCache}</dd>
             </div>
@@ -279,8 +301,8 @@ export function LocalDataSection({
           <h3 id="backup-export-heading">Export backup</h3>
           <p>
             Download a versioned JSON backup of preferences, optional local profile, saved words
-            with their normalized lexical snapshots, collections, lookup history and successful
-            text translation history.
+            with their normalized lexical snapshots, collections, trainer decks, cards and review
+            history, lookup history and successful text translation history.
           </p>
           <button
             type="button"
@@ -347,6 +369,15 @@ export function LocalDataSection({
                 <li>
                   Text translations: {report.translationHistory.added} added, {report.translationHistory.replaced} replaced, {report.translationHistory.skipped} skipped.
                 </li>
+                <li>
+                  Trainer decks: {report.trainerDecks.added} added, {report.trainerDecks.replaced} replaced, {report.trainerDecks.skipped} skipped.
+                </li>
+                <li>
+                  Trainer cards: {report.trainerCards.added} added, {report.trainerCards.replaced} replaced, {report.trainerCards.skipped} skipped.
+                </li>
+                <li>
+                  Trainer reviews: {report.trainerReviews.added} added, {report.trainerReviews.replaced} replaced, {report.trainerReviews.skipped} skipped.
+                </li>
               </ul>
               <p>
                 Total: {report.totalAdded} added, {report.totalReplaced} replaced, {report.totalSkipped} skipped conflicts.
@@ -381,7 +412,7 @@ export function LocalDataSection({
             label="Clear all local data"
             confirmLabel="Confirm clear all local data"
             disabled={!hasAnyData}
-            description="Delete everything OpenLex stores in this browser: preferences including appearance and language pair, optional local profile, saved words and snapshots, collections, lookup and text translation history, cached responses, and custom translation provider settings including any stored API key. This cannot be undone."
+            description="Delete everything OpenLex stores in this browser: preferences including appearance and language pair, optional local profile, saved words and snapshots, collections, trainer decks, cards and review history, lookup and text translation history, cached responses, and custom translation provider settings including any stored API key. This cannot be undone."
             onConfirm={handleClearAll}
           />
         </div>

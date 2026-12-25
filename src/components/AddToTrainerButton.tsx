@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
-import {
-  addItemToTrainer,
-  buildSavedItemId,
-  getSavedItem,
-} from '../lib/db/savedItems'
+import { addItemToTrainer } from '../lib/db/savedItems'
+import { getTrainerCard } from '../lib/db/trainer'
 import type { SavedItemSnapshot } from '../lib/db/schema'
+import { buildTrainerCardId } from '../lib/trainer/cards'
 
 type TrainerSaveStatus = 'idle' | 'saving' | 'added' | 'error'
 
@@ -15,20 +13,20 @@ export interface AddToTrainerButtonProps {
 
 export function AddToTrainerButton({ snapshot, ariaLabel }: AddToTrainerButtonProps) {
   const [status, setStatus] = useState<TrainerSaveStatus>('idle')
-  const snapshotId = buildSavedItemId(snapshot)
+  const cardId = buildTrainerCardId(snapshot)
 
   useEffect(() => {
     let cancelled = false
     setStatus('idle')
-    void getSavedItem(snapshotId)
-      .then((record) => {
-        if (!cancelled && record?.destinations.includes('trainer')) setStatus('added')
+    void getTrainerCard(cardId)
+      .then((card) => {
+        if (!cancelled && card) setStatus('added')
       })
       .catch(() => {})
     return () => {
       cancelled = true
     }
-  }, [snapshotId])
+  }, [cardId])
 
   const handleAdd = async () => {
     if (status === 'saving' || status === 'added') return

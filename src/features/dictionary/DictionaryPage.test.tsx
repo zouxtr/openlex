@@ -5,6 +5,7 @@ import { ApiError } from '../../lib/api/errors'
 import { closeOpenLexDatabase, deleteOpenLexDatabase } from '../../lib/db/database'
 import { listLookupHistory } from '../../lib/db/lookupHistory'
 import { listSavedItems } from '../../lib/db/savedItems'
+import { listTrainerCards } from '../../lib/db/trainer'
 import { parseLexicalEntry, type NormalizedLexicalEntry } from '../../lib/lexical/models'
 import {
   getLexicalFixture,
@@ -447,6 +448,29 @@ describe('dictionary entry experience', () => {
     expect(saved.find((item) => item.kind === 'phrase')?.text).toBe('nach Hause gehen')
     expect(saved.find((item) => item.kind === 'example')?.translation).toContain('walk')
     expect(saved.find((item) => item.kind === 'sense')?.senseId).toBe('sense-1')
+    expect(saved.every((item) => (item.audio?.length ?? 0) > 0)).toBe(true)
+
+    const senseAdd = screen.getAllByRole('button', {
+      name: /^Add to trainer: sense:/,
+    })[0]!
+    await user.click(senseAdd)
+    await waitFor(() => expect(senseAdd).toHaveTextContent(/^Added to trainer$/))
+    await user.click(
+      screen.getAllByRole('button', { name: /^Add to trainer: example:/ })[0]!,
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Add to trainer: phrase: nach Hause gehen' }),
+    )
+    await waitFor(async () => expect(await listTrainerCards()).toHaveLength(3))
+    const cards = await listTrainerCards()
+    expect(cards.map((card) => card.source.kind).sort()).toEqual([
+      'example',
+      'phrase',
+      'sense',
+    ])
+    expect(cards.every((card) => card.deckId === 'trainer-default-deck')).toBe(true)
+    expect(cards.every((card) => card.audio.length > 0)).toBe(true)
+    expect(cards.every((card) => card.front && card.back && card.context)).toBe(true)
   })
 
   it('shows helpful missing-entry, retryable dictionary and no-structured-content states', async () => {

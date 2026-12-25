@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { TranslationProvider } from '../../lib/api/providers'
 import { closeOpenLexDatabase, deleteOpenLexDatabase } from '../../lib/db/database'
 import { getSavedItemCount, listSavedItems } from '../../lib/db/savedItems'
+import { listTrainerCards } from '../../lib/db/trainer'
 import { createMockProviders, renderApp } from '../../test/providers'
 
 describe('phrasebook workspace', () => {
@@ -196,6 +197,14 @@ describe('phrasebook workspace', () => {
         destinations: ['library', 'trainer'],
       }),
     ])
+    const phraseCards = await listTrainerCards()
+    expect(phraseCards).toHaveLength(1)
+    expect(phraseCards[0]).toMatchObject({
+      deckId: 'trainer-default-deck',
+      front: 'Hello.',
+      back: 'Hallo.',
+      audio: [],
+    })
 
     first.unmount()
     renderApp({

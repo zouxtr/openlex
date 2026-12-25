@@ -240,7 +240,7 @@ test('backup export is versioned, malformed imports preserve data and conflicts 
     lookupHistory: unknown[]
   }
   expect(exported.format).toBe('openlex-backup')
-  expect(exported.version).toBe(2)
+  expect(exported.version).toBe(3)
   expect(exported.profile.displayName).toBe('Backup user')
   expect(exported.savedItems).toHaveLength(1)
   expect(exported.savedItems[0]!.note).toBe('Current note')
@@ -345,13 +345,13 @@ test('destructive local data clears are separate, confirmed and describe exactly
   await dataSection.getByRole('button', { name: 'Clear all local data' }).click()
   await expect(
     dataSection.getByText(
-      /Delete everything OpenLex stores in this browser: preferences including appearance and language pair, optional local profile, saved words and snapshots, collections, lookup and text translation history, cached responses, and custom translation provider settings including any stored API key\. This cannot be undone\./,
+      /Delete everything OpenLex stores in this browser: preferences including appearance and language pair, optional local profile, saved words and snapshots, collections, trainer decks, cards and review history, lookup and text translation history, cached responses, and custom translation provider settings including any stored API key\. This cannot be undone\./,
     ),
   ).toBeVisible()
   await dataSection.getByRole('button', { name: 'Confirm clear all local data' }).click()
   await expect(
     dataSection.getByText(
-      /Cleared all OpenLex local data in this browser, including preferences, profile, saved words, collections, history, cached responses and custom provider settings\. Appearance and language pair were reset to defaults\./,
+      /Cleared all OpenLex local data in this browser, including preferences, profile, saved words, collections, trainer decks, cards and reviews, history, cached responses and custom provider settings\. Appearance and language pair were reset to defaults\./,
     ),
   ).toBeVisible()
   await expect(page.getByText('No saved words yet', { exact: true })).toBeVisible()

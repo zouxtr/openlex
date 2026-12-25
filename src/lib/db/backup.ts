@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { isLanguageCode, type LanguageCode } from '../../data/languages'
 import { ApiError } from '../api/errors'
 import { DEFAULT_PREFERENCES, normalizePreferences } from './preferences'
+import { isTrustedWikimediaMediaUrl } from '../lexical/sanitize'
 import { listCollections, normalizeCollectionRecord } from './collections'
 import { loadLocalProfile, normalizeLocalProfile } from './profile'
 import { listSavedItems, normalizeSavedItemRecord } from './savedItems'
@@ -10,6 +11,14 @@ import {
   listTranslationHistory,
   normalizeTranslationHistoryRecord,
 } from './translationHistory'
+import { normalizeTrainerCardRecord } from '../trainer/cards'
+import {
+  listTrainerCards,
+  listTrainerDecks,
+  listTrainerReviews,
+  normalizeTrainerDeckRecord,
+  normalizeTrainerReviewRecord,
+} from './trainer'
 import {
   localStoreDelete,
   localStoreGet,
@@ -22,6 +31,9 @@ import type {
   SavedCollection,
   SavedItemRecord,
   StoredPreferences,
+  TrainerCard,
+  TrainerDeck,
+  TrainerReviewRecord,
   TranslationHistoryRecord,
 } from './schema'
 
@@ -65,7 +77,21 @@ const collectionSchema = z.strictObject({
   updatedAt: timestampSchema,
 })
 
-const savedItemSchema = z.strictObject({
+const audioReferenceSchema = z.strictObject({
+  url: z
+    .string()
+    .trim()
+    .url()
+    .refine(
+      (value) => isTrustedWikimediaMediaUrl(value),
+      'Trainer audio must use a trusted Wikimedia HTTPS URL',
+    ),
+  mimeType: nonEmptyText.max(200).optional(),
+  title: nonEmptyText.max(200).optional(),
+  provider: nonEmptyText.max(200).optional(),
+})
+
+const savedSnapshotBaseShape = {
   kind: z.enum(['sense', 'example', 'phrase']),
   term: nonEmptyText.max(400),
   language: languageCodeSchema,
@@ -76,6 +102,10 @@ const savedItemSchema = z.strictObject({
   translation: nonEmptyText.max(100000).optional(),
   labels: z.array(nonEmptyText.max(200)).max(120),
   sourceUrl: safeUrlSchema,
+}
+
+const savedItemBaseShape = {
+  ...savedSnapshotBaseShape,
   id: nonEmptyText,
   destinations: z.array(z.enum(['library', 'trainer'])).min(1).max(2),
   favorite: z.boolean(),
@@ -84,6 +114,47 @@ const savedItemSchema = z.strictObject({
   collectionId: z.string().max(120),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
+}
+
+const savedItemSchema = z.strictObject({
+  ...savedItemBaseShape,
+  audio: z.array(audioReferenceSchema).max(16).optional(),
+})
+
+const legacySavedItemSchema = z.strictObject(savedItemBaseShape)
+
+const trainerDeckSchema = z.strictObject({
+  id: nonEmptyText.max(160),
+  name: z.string().trim().min(1).max(80),
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+})
+
+const trainerSchedulingSchema = z.strictObject({
+  repetitions: timestampSchema,
+  intervalDays: timestampSchema,
+  easeFactor: z.number().min(1.3).max(3),
+  dueAt: timestampSchema,
+  lapses: timestampSchema,
+  lastReviewedAt: timestampSchema.optional(),
+  lastRating: z.enum(['again', 'hard', 'good', 'easy']).optional(),
+})
+
+const trainerCardSchema = z.strictObject({
+  id: nonEmptyText.max(200),
+  deckId: nonEmptyText.max(160),
+  source: z.strictObject({
+    ...savedSnapshotBaseShape,
+    audio: z.array(audioReferenceSchema).max(16).optional(),
+  }),
+  front: nonEmptyText.max(100000),
+  back: nonEmptyText.max(100000),
+  context: nonEmptyText.max(4000),
+  audio: z.array(audioReferenceSchema).max(16),
+  suspended: z.boolean(),
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+  scheduling: trainerSchedulingSchema,
 })
 
 const lookupHistorySchema = z.strictObject({
@@ -120,9 +191,32 @@ const legacyBackupSchema = z.strictObject({
 
 export type OpenLexBackupV1 = z.infer<typeof legacyBackupSchema>
 
-const backupSchema = z.strictObject({
+const trainerReviewSchema = z.strictObject({
+  id: nonEmptyText.max(400),
+  cardId: nonEmptyText.max(400),
+  deckId: nonEmptyText.max(160),
+  mode: z.enum(['flashcard', 'multiple-choice', 'typed', 'listening']),
+  rating: z.enum(['again', 'hard', 'good', 'easy']),
+  reviewedAt: timestampSchema,
+  wasNew: z.boolean(),
+  correct: z.boolean(),
+})
+
+const legacyBackupV2Schema = z.strictObject({
   format: z.literal('openlex-backup'),
   version: z.literal(2),
+  exportedAt: z.iso.datetime(),
+  preferences: preferencesSchema,
+  profile: profileSchema.nullable(),
+  collections: z.array(collectionSchema),
+  savedItems: z.array(legacySavedItemSchema),
+  lookupHistory: z.array(lookupHistorySchema),
+  translationHistory: z.array(translationHistorySchema),
+})
+
+const backupSchema = z.strictObject({
+  format: z.literal('openlex-backup'),
+  version: z.literal(3),
   exportedAt: z.iso.datetime(),
   preferences: preferencesSchema,
   profile: profileSchema.nullable(),
@@ -130,6 +224,9 @@ const backupSchema = z.strictObject({
   savedItems: z.array(savedItemSchema),
   lookupHistory: z.array(lookupHistorySchema),
   translationHistory: z.array(translationHistorySchema),
+  trainerDecks: z.array(trainerDeckSchema),
+  trainerCards: z.array(trainerCardSchema),
+  trainerReviews: z.array(trainerReviewSchema),
 })
 
 export interface LocalBackupData {
@@ -139,11 +236,23 @@ export interface LocalBackupData {
   readonly savedItems: readonly SavedItemRecord[]
   readonly lookupHistory: readonly LookupHistoryRecord[]
   readonly translationHistory: readonly TranslationHistoryRecord[]
+  readonly trainerDecks: readonly TrainerDeck[]
+  readonly trainerCards: readonly TrainerCard[]
+  readonly trainerReviews: readonly TrainerReviewRecord[]
 }
 
-export interface OpenLexBackupV2 extends LocalBackupData {
+export type LocalBackupInput = Omit<
+  LocalBackupData,
+  'trainerDecks' | 'trainerCards' | 'trainerReviews'
+> & {
+  readonly trainerDecks?: readonly TrainerDeck[]
+  readonly trainerCards?: readonly TrainerCard[]
+  readonly trainerReviews?: readonly TrainerReviewRecord[]
+}
+
+export interface OpenLexBackupV3 extends LocalBackupData {
   readonly format: 'openlex-backup'
-  readonly version: 2
+  readonly version: 3
   readonly exportedAt: string
 }
 
@@ -164,7 +273,7 @@ function assertUnique(values: readonly string[], label: string): void {
   }
 }
 
-function normalizeBackupV2(input: z.infer<typeof backupSchema>): OpenLexBackupV2 {
+function normalizeBackupV3(input: z.infer<typeof backupSchema>): OpenLexBackupV3 {
   const profile = input.profile ? normalizeLocalProfile(input.profile) : null
   const collections = input.collections.map((collection) =>
     normalizeCollectionRecord(collection),
@@ -175,6 +284,11 @@ function normalizeBackupV2(input: z.infer<typeof backupSchema>): OpenLexBackupV2
   )
   const translationHistory = input.translationHistory.map((item) =>
     normalizeTranslationHistoryRecord(item),
+  )
+  const trainerDecks = input.trainerDecks.map((deck) => normalizeTrainerDeckRecord(deck))
+  const trainerCards = input.trainerCards.map((card) => normalizeTrainerCardRecord(card))
+  const trainerReviews = input.trainerReviews.map((review) =>
+    normalizeTrainerReviewRecord(review),
   )
   assertUnique(
     collections.map((collection) => collection.id),
@@ -196,9 +310,33 @@ function normalizeBackupV2(input: z.infer<typeof backupSchema>): OpenLexBackupV2
     translationHistory.map((item) => item.id),
     'translation history',
   )
+  assertUnique(
+    trainerDecks.map((deck) => deck.id),
+    'trainer deck',
+  )
+  assertUnique(
+    trainerDecks.map((deck) => deck.name.toLocaleLowerCase()),
+    'trainer deck name',
+  )
+  assertUnique(
+    trainerCards.map((card) => card.id),
+    'trainer card',
+  )
+  assertUnique(
+    trainerReviews.map((review) => review.id),
+    'trainer review',
+  )
+  const deckIds = new Set(trainerDecks.map((deck) => deck.id))
+  for (const card of trainerCards) {
+    if (!deckIds.has(card.deckId)) {
+      throw invalidBackup(
+        'The backup references a trainer deck that is not included in the file.',
+      )
+    }
+  }
   return {
     format: 'openlex-backup',
-    version: 2,
+    version: 3,
     exportedAt: input.exportedAt,
     preferences: input.preferences,
     profile,
@@ -206,18 +344,24 @@ function normalizeBackupV2(input: z.infer<typeof backupSchema>): OpenLexBackupV2
     savedItems,
     lookupHistory,
     translationHistory,
+    trainerDecks,
+    trainerCards,
+    trainerReviews,
   }
 }
 
 export function createBackup(
-  data: LocalBackupData,
+  data: LocalBackupInput,
   exportedAt = new Date().toISOString(),
-): OpenLexBackupV2 {
+): OpenLexBackupV3 {
   const result = backupSchema.safeParse({
     format: 'openlex-backup',
-    version: 2,
+    version: 3,
     exportedAt,
     ...data,
+    trainerDecks: data.trainerDecks ?? [],
+    trainerCards: data.trainerCards ?? [],
+    trainerReviews: data.trainerReviews ?? [],
   })
   if (!result.success) {
     throw invalidBackup(
@@ -225,14 +369,14 @@ export function createBackup(
       result.error,
     )
   }
-  return normalizeBackupV2(result.data)
+  return normalizeBackupV3(result.data)
 }
 
-export function serializeBackup(backup: OpenLexBackupV2): string {
+export function serializeBackup(backup: OpenLexBackupV3): string {
   return JSON.stringify(backup, null, 2)
 }
 
-function parseBackupValue(value: unknown): OpenLexBackupV2 {
+function parseBackupValue(value: unknown): OpenLexBackupV3 {
   if (typeof value !== 'object' || value === null) {
     throw invalidBackup('The backup file does not match a supported OpenLex backup format.')
   }
@@ -245,9 +389,9 @@ function parseBackupValue(value: unknown): OpenLexBackupV2 {
         legacy.error,
       )
     }
-    return {
+    return normalizeBackupV3({
       format: 'openlex-backup',
-      version: 2,
+      version: 3,
       exportedAt: legacy.data.exportedAt,
       preferences: legacy.data.preferences,
       profile: null,
@@ -255,7 +399,33 @@ function parseBackupValue(value: unknown): OpenLexBackupV2 {
       savedItems: [],
       lookupHistory: [],
       translationHistory: [],
+      trainerDecks: [],
+      trainerCards: [],
+      trainerReviews: [],
+    })
+  }
+  if (version === 2) {
+    const legacy = legacyBackupV2Schema.safeParse(value)
+    if (!legacy.success) {
+      throw invalidBackup(
+        'The backup file does not match a supported OpenLex backup format.',
+        legacy.error,
+      )
     }
+    return normalizeBackupV3({
+      format: 'openlex-backup',
+      version: 3,
+      exportedAt: legacy.data.exportedAt,
+      preferences: legacy.data.preferences,
+      profile: legacy.data.profile,
+      collections: legacy.data.collections,
+      savedItems: legacy.data.savedItems,
+      lookupHistory: legacy.data.lookupHistory,
+      translationHistory: legacy.data.translationHistory,
+      trainerDecks: [],
+      trainerCards: [],
+      trainerReviews: [],
+    })
   }
   const result = backupSchema.safeParse(value)
   if (!result.success) {
@@ -264,10 +434,10 @@ function parseBackupValue(value: unknown): OpenLexBackupV2 {
       result.error,
     )
   }
-  return normalizeBackupV2(result.data)
+  return normalizeBackupV3(result.data)
 }
 
-export function parseBackup(input: string | unknown): OpenLexBackupV2 {
+export function parseBackup(input: string | unknown): OpenLexBackupV3 {
   let value = input
   if (typeof input === 'string') {
     try {
@@ -279,7 +449,7 @@ export function parseBackup(input: string | unknown): OpenLexBackupV2 {
   return parseBackupValue(value)
 }
 
-export function parseBackupJson(input: string): OpenLexBackupV2 {
+export function parseBackupJson(input: string): OpenLexBackupV3 {
   return parseBackup(input)
 }
 
@@ -291,16 +461,28 @@ async function readStoredPreferences(): Promise<Preferences | undefined> {
 
 export async function createLocalBackup(
   exportedAt = new Date().toISOString(),
-): Promise<OpenLexBackupV2> {
-  const [preferences, profile, collections, savedItems, lookupHistory, translationHistory] =
-    await Promise.all([
-      readStoredPreferences().catch(() => undefined),
-      loadLocalProfile(),
-      listCollections(),
-      listSavedItems(),
-      listLookupHistory(),
-      listTranslationHistory(),
-    ])
+): Promise<OpenLexBackupV3> {
+  const [
+    preferences,
+    profile,
+    collections,
+    savedItems,
+    lookupHistory,
+    translationHistory,
+    trainerDecks,
+    trainerCards,
+    trainerReviews,
+  ] = await Promise.all([
+    readStoredPreferences().catch(() => undefined),
+    loadLocalProfile(),
+    listCollections(),
+    listSavedItems(),
+    listLookupHistory(),
+    listTranslationHistory(),
+    listTrainerDecks(),
+    listTrainerCards(),
+    listTrainerReviews(),
+  ])
   return createBackup(
     {
       preferences: preferences ?? DEFAULT_PREFERENCES,
@@ -309,6 +491,9 @@ export async function createLocalBackup(
       savedItems,
       lookupHistory,
       translationHistory,
+      trainerDecks,
+      trainerCards,
+      trainerReviews,
     },
     exportedAt,
   )
@@ -331,6 +516,9 @@ export interface ImportReport {
   readonly savedItems: ImportCategoryCounts
   readonly lookupHistory: ImportCategoryCounts
   readonly translationHistory: ImportCategoryCounts
+  readonly trainerDecks: ImportCategoryCounts
+  readonly trainerCards: ImportCategoryCounts
+  readonly trainerReviews: ImportCategoryCounts
   readonly conflicts: number
   readonly totalAdded: number
   readonly totalReplaced: number
@@ -338,7 +526,14 @@ export interface ImportReport {
 }
 
 async function importRecords<T extends { readonly id: string }>(
-  store: 'collections' | 'savedItems' | 'lookupHistory' | 'translationHistory',
+  store:
+    | 'collections'
+    | 'savedItems'
+    | 'lookupHistory'
+    | 'translationHistory'
+    | 'trainerDecks'
+    | 'trainerCards'
+    | 'trainerReviews',
   records: readonly T[],
   conflict: 'skip' | 'replace',
 ): Promise<ImportCategoryCounts> {
@@ -399,6 +594,33 @@ export async function importLocalBackup(
     }
   }
 
+  const existingDecks = await listTrainerDecks()
+  const finalDecks = new Map(existingDecks.map((deck) => [deck.id, deck]))
+  for (const deck of backup.trainerDecks) {
+    const existing = finalDecks.get(deck.id)
+    if (!existing || conflict === 'replace') {
+      finalDecks.set(deck.id, deck)
+    }
+  }
+  const deckNames = new Map<string, string>()
+  for (const deck of finalDecks.values()) {
+    const key = deck.name.toLocaleLowerCase()
+    const previousId = deckNames.get(key)
+    if (previousId !== undefined && previousId !== deck.id) {
+      throw invalidBackup(
+        'The backup would create duplicate trainer deck names; rename the conflicting deck first.',
+      )
+    }
+    deckNames.set(key, deck.id)
+  }
+  for (const card of backup.trainerCards) {
+    if (!finalDecks.has(card.deckId)) {
+      throw invalidBackup(
+        'The backup references a trainer deck that is not included or already stored.',
+      )
+    }
+  }
+
   await localStorePut<StoredPreferences>('preferences', 'current', {
     version: 1,
     value: backup.preferences,
@@ -420,7 +642,30 @@ export async function importLocalBackup(
     backup.translationHistory,
     conflict,
   )
-  const counts = [collections, savedItems, lookupHistory, translationHistory]
+  const trainerDecks = await importRecords(
+    'trainerDecks',
+    backup.trainerDecks,
+    conflict,
+  )
+  const trainerCards = await importRecords(
+    'trainerCards',
+    backup.trainerCards,
+    conflict,
+  )
+  const trainerReviews = await importRecords(
+    'trainerReviews',
+    backup.trainerReviews,
+    conflict,
+  )
+  const counts = [
+    collections,
+    savedItems,
+    lookupHistory,
+    translationHistory,
+    trainerDecks,
+    trainerCards,
+    trainerReviews,
+  ]
   const totalAdded = counts.reduce((sum, category) => sum + category.added, 0)
   const totalReplaced = counts.reduce((sum, category) => sum + category.replaced, 0)
   const totalSkipped = counts.reduce((sum, category) => sum + category.skipped, 0)
@@ -432,6 +677,9 @@ export async function importLocalBackup(
     savedItems,
     lookupHistory,
     translationHistory,
+    trainerDecks,
+    trainerCards,
+    trainerReviews,
     conflicts: totalReplaced + totalSkipped,
     totalAdded,
     totalReplaced,

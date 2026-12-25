@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
 import { PlannedPage } from './PlannedPage'
 
 function DetailList({ items }: { items: readonly string[] }) {
@@ -25,54 +24,6 @@ function SimplePlannedPage({ title, description, details, children }: SimplePlan
       <p>{description}</p>
       {details ? <DetailList items={details} /> : null}
       {children}
-    </PlannedPage>
-  )
-}
-
-export function LearnRoute() {
-  return (
-    <SimplePlannedPage
-      title="Vocabulary trainer"
-      description="The vocabulary trainer will turn saved senses, examples and phrases into local decks reviewed with spaced repetition. No cards or review data exist in this preview."
-      details={[
-        'Local decks with due and new counts, plus suspend and delete controls.',
-        'Flashcard, multiple-choice, typed recall and available-audio review modes.',
-        'Daily goal, streak and accuracy statistics derived from local review history.',
-      ]}
-    />
-  )
-}
-
-export function LearnReviewRoute() {
-  return (
-    <PlannedPage title="Review session">
-      <p>
-        This route is reserved for a trainer review session. The scheduling engine and quiz modes
-        belong to the vocabulary-trainer gate, so no review is started here.
-      </p>
-      <p>
-        <Link to="/learn">View the vocabulary trainer plan</Link>
-      </p>
-    </PlannedPage>
-  )
-}
-
-export function DeckRoute() {
-  const { deckId } = useParams()
-  return (
-    <PlannedPage title="Deck">
-      <p>
-        This route will show a local vocabulary deck and its cards. Deck management is not connected
-        in this preview.
-      </p>
-      {deckId ? (
-        <dl className="request-summary">
-          <div>
-            <dt>Requested deck</dt>
-            <dd>{deckId}</dd>
-          </div>
-        </dl>
-      ) : null}
     </PlannedPage>
   )
 }

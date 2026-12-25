@@ -7,8 +7,8 @@ export function LocalStorageWarning() {
   return (
     <Notice tone="warning" title="Browser storage unavailable" role="status">
       This browser is blocking local storage. Appearance, language pair, profile, saved words,
-      collections and history changes work in memory only for this visit and will disappear on
-      reload.
+      collections, trainer decks, cards, reviews and history changes work in memory only for this
+      visit and will disappear on reload.
     </Notice>
   )
 }

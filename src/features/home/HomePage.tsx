@@ -13,7 +13,7 @@ const STATUS_ROWS = [
   ['Phrasebook', 'Ready'],
   ['Conjugation', 'Ready'],
   ['Saved library and history', 'Ready'],
-  ['Vocabulary trainer', 'Planned'],
+  ['Vocabulary trainer', 'Ready'],
 ] as const
 
 export function HomePage() {
@@ -36,8 +36,8 @@ export function HomePage() {
         directory lists provider-backed language pairs with their coverage limits. The text
         translator and the English/German phrasebook source packs use MyMemory by default, with an
         optional LibreTranslate-compatible endpoint configured locally. Saved words, collections,
-        lookup history and versioned local backup/restore are available, while the vocabulary
-        trainer is still planned. OpenLex is not affiliated with PONS or Wikipedia.
+        lookup history, versioned local backup/restore and a local vocabulary trainer with
+        spaced-repetition review are available. OpenLex is not affiliated with PONS or Wikipedia.
       </Notice>
 
       <section className="home-search" aria-labelledby="home-search-heading">
@@ -62,9 +62,9 @@ export function HomePage() {
             shown separately from clearly labelled machine translation.
           </p>
           <p>
-            History, saved words, appearance settings and later vocabulary training stay in this
-            browser through local storage. Nothing is sent to an OpenLex server because there is no
-            OpenLex server.
+            History, saved words, appearance settings and vocabulary training decks, cards and
+            review history stay in this browser through local storage. Nothing is sent to an
+            OpenLex server because there is no OpenLex server.
           </p>
           <h3>What works now</h3>
           <p>
@@ -75,8 +75,10 @@ export function HomePage() {
             only pairs the configured providers can attempt. The text translator provides
             chunked, cancellable machine translation with optional browser voice input, and the
             phrasebook generates cached machine translations from curated CC0 English and German
-            source packs. Sections marked <span className="inline-status">planned</span> explain
-            their status honestly rather than presenting unfinished features as available.
+            source packs. The vocabulary trainer turns saved senses, examples and phrases into
+            local decks reviewed with flashcard, multiple-choice, typed-answer and available-audio
+            modes. Sections marked <span className="inline-status">planned</span> explain their
+            status honestly rather than presenting unfinished features as available.
           </p>
         </section>
 

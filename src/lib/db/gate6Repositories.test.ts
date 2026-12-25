@@ -46,6 +46,10 @@ import {
 } from './savedItems'
 import type { SavedItemSnapshot } from './schema'
 import {
+  createOrUpdateTrainerCard,
+  createTrainerDeck,
+} from './trainer'
+import {
   clearTranslationHistory,
   listTranslationHistory,
   saveTranslationHistory,
@@ -334,6 +338,8 @@ describe('separate local data clear operations', () => {
       { title: 'Haus' },
       { now: 1_000 },
     )
+    const deck = await createTrainerDeck({ name: 'Travel deck' }, 1_000)
+    await createOrUpdateTrainerCard(SNAPSHOT, { deckId: deck.id, now: 1_000 })
     return collection
   }
 
@@ -345,6 +351,9 @@ describe('separate local data clear operations', () => {
       lookupHistory: 1,
       translationHistory: 1,
       apiCache: 1,
+      trainerDecks: 1,
+      trainerCards: 1,
+      trainerReviews: 0,
       hasProfile: true,
       hasPreferences: true,
       hasProviderSettings: true,
@@ -383,6 +392,9 @@ describe('separate local data clear operations', () => {
       lookupHistory: 0,
       translationHistory: 0,
       apiCache: 0,
+      trainerDecks: 0,
+      trainerCards: 0,
+      trainerReviews: 0,
       hasProfile: false,
       hasPreferences: false,
       hasProviderSettings: false,

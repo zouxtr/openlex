@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import type { Language, LanguagePair } from '../../data/languages'
 import { getLanguage } from '../../data/languages'
 import { AudioControl } from '../../components/AudioControl'
+import { AddToTrainerButton } from '../../components/AddToTrainerButton'
 import { BrowserSpeechButton } from '../../components/BrowserSpeechButton'
 import { InflectionTables } from '../../components/InflectionTables'
 import { Notice } from '../../components/Notice'
@@ -15,7 +16,8 @@ import type {
   LexicalSense,
   NormalizedLexicalEntry,
 } from '../../lib/lexical/models'
-import type { SavedItemSnapshot } from '../../lib/db/schema'
+import type { SavedItemSnapshot, TrainerAudioReference } from '../../lib/db/schema'
+import { isTrustedWikimediaMediaUrl } from '../../lib/lexical/sanitize'
 import { lookupPath, relationLookupPath, reversePair } from './lookupPaths'
 import { NearbyTitlesSection } from './NearbyTitlesSection'
 import { TranslationPanel } from './TranslationPanel'
@@ -112,7 +114,35 @@ function SaveSnapshotButton({
   snapshot: SavedItemSnapshot
   ariaLabel: string
 }) {
-  return <SaveItemButton snapshot={snapshot} ariaLabel={ariaLabel} />
+  return (
+    <span className="snapshot-actions">
+      <SaveItemButton snapshot={snapshot} ariaLabel={ariaLabel} compact />
+      <AddToTrainerButton snapshot={snapshot} ariaLabel={ariaLabel} />
+    </span>
+  )
+}
+
+function retainedEntryAudio(entry: NormalizedLexicalEntry): TrainerAudioReference[] {
+  const seen = new Set<string>()
+  const audio: TrainerAudioReference[] = []
+  for (const pronunciation of entry.pronunciations) {
+    for (const media of pronunciation.audio) {
+      if (media.kind !== 'audio') continue
+      if (!isTrustedWikimediaMediaUrl(media.url)) continue
+      const url = new URL(media.url).href
+      const key = `${url}|${media.mimeType ?? ''}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      audio.push({
+        url,
+        ...(media.mimeType ? { mimeType: media.mimeType } : {}),
+        ...(media.title ? { title: media.title } : {}),
+        ...(media.provider ? { provider: media.provider } : {}),
+      })
+      if (audio.length >= 16) return audio
+    }
+  }
+  return audio
 }
 
 function PartRelations({
@@ -211,6 +241,7 @@ function PartPhrases({
   monolingual: boolean
 }) {
   if (part.phrases.length === 0) return null
+  const audio = retainedEntryAudio(entry)
   return (
     <div className="part-phrases">
       <h3>Phrases</h3>
@@ -234,6 +265,7 @@ function PartPhrases({
                   text: phrase.text,
                   ...(phrase.translation ? { translation: phrase.translation } : {}),
                   labels: phrase.labels,
+                  ...(audio.length > 0 ? { audio } : {}),
                   sourceUrl: entry.source.url,
                 }}
               />
@@ -269,12 +301,23 @@ function SenseItem({
     : sense.translations.filter((translation) => translation.language === target.code)
   const translatedTerms = visibleTranslations.flatMap((translation) => translation.terms)
   const translatedLabels = visibleTranslations.flatMap((translation) => translation.labels)
+  const audio = retainedEntryAudio(entry)
 
   return (
     <li className="sense-item" id={`sense-${sense.id}`}>
       <div className="sense-definition">
         <Labels labels={sense.labels} />
         <span className="sense-definition__text">{sense.definition}</span>
+      </div>
+      {translatedTerms.length > 0 ? (
+        <div className="sense-translations">
+          <TermLinks terms={[...new Set(translatedTerms)]} pair={pair} target={target} />
+          {translatedLabels.length > 0 ? (
+            <Labels labels={[...new Set(translatedLabels)]} />
+          ) : null}
+        </div>
+      ) : null}
+      <div className="sense-actions">
         <SaveSnapshotButton
           ariaLabel={`sense: ${truncateLabel(sense.definition)}`}
           snapshot={{
@@ -286,18 +329,11 @@ function SenseItem({
             senseId: sense.id,
             text: sense.definition,
             labels: sense.labels,
+            ...(audio.length > 0 ? { audio } : {}),
             sourceUrl: entry.source.url,
           }}
         />
       </div>
-      {translatedTerms.length > 0 ? (
-        <div className="sense-translations">
-          <TermLinks terms={[...new Set(translatedTerms)]} pair={pair} target={target} />
-          {translatedLabels.length > 0 ? (
-            <Labels labels={[...new Set(translatedLabels)]} />
-          ) : null}
-        </div>
-      ) : null}
       {sense.examples.length > 0 ? (
         <div className="sense-examples" role="group" aria-label={`Examples for sense ${senseIndex + 1}`}>
           {sense.examples.map((example: LexicalExample, exampleIndex: number) => (
@@ -323,6 +359,7 @@ function SenseItem({
                   text: example.text,
                   ...(example.translation ? { translation: example.translation } : {}),
                   labels: example.labels,
+                  ...(audio.length > 0 ? { audio } : {}),
                   sourceUrl: entry.source.url,
                 }}
               />
@@ -461,42 +498,42 @@ export function DictionaryEntryArticle({
   const extraEntryPhrases = entry.phrases.filter(
     (phrase) => !posPhraseTexts.has(phrase.text),
   )
+  const entryAudio = retainedEntryAudio(entry)
 
   return (
     <article className="wiki-page dictionary-entry">
       <PageTabs active="dictionary" />
-      <div className="entry-toolbar">
-        <div className="view-switch" role="group" aria-label="Entry view">
-          <Link
-            to={viewHref(location.pathname, location.search, location.hash, false)}
-            className={monolingual ? 'view-switch__option' : 'view-switch__option is-active'}
-            aria-current={monolingual ? undefined : 'page'}
-          >
-            Bilingual
-          </Link>
-          <Link
-            to={viewHref(location.pathname, location.search, location.hash, true)}
-            className={monolingual ? 'view-switch__option is-active' : 'view-switch__option'}
-            aria-current={monolingual ? 'page' : undefined}
-          >
-            Monolingual
-          </Link>
-        </div>
-      </div>
-
       <header className="entry-header">
-        <div className="entry-title-row">
-          <h1
-            className="page-title entry-title"
-            lang={source.code}
-            dir={source.direction}
-          >
-            {entry.title}
-          </h1>
-          <span className="entry-language-tag">
-            {source.name}
-            {positionNames.length > 0 ? ` · ${positionNames.join(', ')}` : ''}
-          </span>
+        <div className="entry-header__top">
+          <div className="entry-title-row">
+            <h1
+              className="page-title entry-title"
+              lang={source.code}
+              dir={source.direction}
+            >
+              {entry.title}
+            </h1>
+            <span className="entry-language-tag">
+              {source.name}
+              {positionNames.length > 0 ? ` · ${positionNames.join(', ')}` : ''}
+            </span>
+          </div>
+          <div className="view-switch" role="group" aria-label="Entry view">
+            <Link
+              to={viewHref(location.pathname, location.search, location.hash, false)}
+              className={monolingual ? 'view-switch__option' : 'view-switch__option is-active'}
+              aria-current={monolingual ? undefined : 'page'}
+            >
+              Bilingual
+            </Link>
+            <Link
+              to={viewHref(location.pathname, location.search, location.hash, true)}
+              className={monolingual ? 'view-switch__option is-active' : 'view-switch__option'}
+              aria-current={monolingual ? 'page' : undefined}
+            >
+              Monolingual
+            </Link>
+          </div>
         </div>
         <PronunciationBlock entry={entry} source={source} />
       </header>
@@ -596,6 +633,7 @@ export function DictionaryEntryArticle({
                         ? { translation: phrase.translation }
                         : {}),
                       labels: phrase.labels,
+                      ...(entryAudio.length > 0 ? { audio: entryAudio } : {}),
                       sourceUrl: entry.source.url,
                     }}
                   />

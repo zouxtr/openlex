@@ -8,6 +8,9 @@ import type {
   StoredCustomProviderSettings,
   StoredPreferences,
   TranslationHistoryRecord,
+  TrainerCard,
+  TrainerDeck,
+  TrainerReviewRecord,
 } from './schema'
 import { resetMemoryStorage } from './memoryStorage'
 
@@ -51,10 +54,22 @@ interface OpenLexDatabase extends DBSchema {
       'by-created': number
     }
   }
+  trainerDecks: {
+    key: string
+    value: TrainerDeck
+  }
+  trainerCards: {
+    key: string
+    value: TrainerCard
+  }
+  trainerReviews: {
+    key: string
+    value: TrainerReviewRecord
+  }
 }
 
 export const OPENLEX_DATABASE_NAME = 'openlex'
-export const OPENLEX_DATABASE_VERSION = 5
+export const OPENLEX_DATABASE_VERSION = 6
 
 let databasePromise: Promise<IDBPDatabase<OpenLexDatabase>> | null = null
 
@@ -94,6 +109,15 @@ export function getOpenLexDatabase(): Promise<IDBPDatabase<OpenLexDatabase>> {
           if (!database.objectStoreNames.contains('translationHistory')) {
             const history = database.createObjectStore('translationHistory')
             history.createIndex('by-created', 'createdAt')
+          }
+          if (!database.objectStoreNames.contains('trainerDecks')) {
+            database.createObjectStore('trainerDecks')
+          }
+          if (!database.objectStoreNames.contains('trainerCards')) {
+            database.createObjectStore('trainerCards')
+          }
+          if (!database.objectStoreNames.contains('trainerReviews')) {
+            database.createObjectStore('trainerReviews')
           }
         },
       },

@@ -11,9 +11,15 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 export interface SaveItemButtonProps {
   readonly snapshot: SavedItemSnapshot
   readonly ariaLabel?: string
+  /** Use a short visual label while keeping the full accessible name. */
+  readonly compact?: boolean
 }
 
-export function SaveItemButton({ snapshot, ariaLabel }: SaveItemButtonProps) {
+export function SaveItemButton({
+  snapshot,
+  ariaLabel,
+  compact = false,
+}: SaveItemButtonProps) {
   const [status, setStatus] = useState<SaveStatus>('idle')
   const snapshotId = buildSavedItemId(snapshot)
 
@@ -47,6 +53,14 @@ export function SaveItemButton({ snapshot, ariaLabel }: SaveItemButtonProps) {
       : status === 'saving'
         ? 'Saving to Saved words…'
         : 'Save to Saved words'
+  const displayLabel =
+    status === 'saved'
+      ? 'Saved'
+      : status === 'saving'
+        ? 'Saving…'
+        : compact
+          ? 'Save'
+          : label
 
   const detail = ariaLabel ?? snapshot.kind
   const accessibleLabel = `${label}: ${detail}`
@@ -58,9 +72,10 @@ export function SaveItemButton({ snapshot, ariaLabel }: SaveItemButtonProps) {
         className="save-button"
         disabled={status === 'saving' || status === 'saved'}
         aria-label={accessibleLabel}
+        title={compact && status === 'idle' ? 'Save to Saved words' : undefined}
         onClick={() => void handleSave()}
       >
-        {label}
+        {displayLabel}
       </button>
       {status === 'error' ? (
         <span className="save-error" role="alert">

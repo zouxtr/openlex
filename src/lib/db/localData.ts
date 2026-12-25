@@ -12,6 +12,7 @@ import {
   getApiCacheCount,
 } from './responseCache'
 import { getSavedItemCount } from './savedItems'
+import { getTrainerReviewCount, listTrainerCards, listTrainerDecks } from './trainer'
 import { listCollections } from './collections'
 import { loadLocalProfile } from './profile'
 import type { LocalStoreName } from './memoryStorage'
@@ -23,6 +24,9 @@ export interface LocalDataSummary {
   readonly lookupHistory: number
   readonly translationHistory: number
   readonly apiCache: number
+  readonly trainerDecks: number
+  readonly trainerCards: number
+  readonly trainerReviews: number
   readonly hasProfile: boolean
   readonly hasPreferences: boolean
   readonly hasProviderSettings: boolean
@@ -40,6 +44,9 @@ export async function getLocalDataSummary(): Promise<LocalDataSummary> {
     lookupHistory,
     translationHistory,
     apiCache,
+    trainerDecks,
+    trainerCards,
+    trainerReviews,
     profile,
     preferences,
     providerSettings,
@@ -49,6 +56,9 @@ export async function getLocalDataSummary(): Promise<LocalDataSummary> {
     getLookupHistoryCount(),
     getTranslationHistoryCount(),
     getApiCacheCount(),
+    listTrainerDecks(),
+    listTrainerCards(),
+    getTrainerReviewCount(),
     loadLocalProfile(),
     localStoreCount('preferences'),
     localStoreCount('providerSettings'),
@@ -59,6 +69,9 @@ export async function getLocalDataSummary(): Promise<LocalDataSummary> {
     lookupHistory,
     translationHistory,
     apiCache,
+    trainerDecks: trainerDecks.length,
+    trainerCards: trainerCards.length,
+    trainerReviews,
     hasProfile: profile !== null,
     hasPreferences: preferences > 0,
     hasProviderSettings: providerSettings > 0,
@@ -84,6 +97,9 @@ const USER_STORES: readonly LocalStoreName[] = [
   'translationHistory',
   'apiCache',
   'providerSettings',
+  'trainerDecks',
+  'trainerCards',
+  'trainerReviews',
 ]
 
 export async function clearAllLocalData(): Promise<void> {

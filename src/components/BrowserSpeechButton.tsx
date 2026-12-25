@@ -63,6 +63,10 @@ function getDefaultSpeechSupport(): BrowserSpeechSupport | null {
   }
 }
 
+export function isBrowserSpeechSupported(): boolean {
+  return getDefaultSpeechSupport()?.supported === true
+}
+
 type SpeechStatus = 'idle' | 'speaking' | 'unavailable'
 
 export function BrowserSpeechButton({

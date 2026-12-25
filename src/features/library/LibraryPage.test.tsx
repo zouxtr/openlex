@@ -299,7 +299,7 @@ describe('Saved library page', () => {
     expect(await loadLocalProfile()).toBeNull()
   })
 
-  it('exports version 2 backups, rejects malformed imports without changes, and reports conflicts', async () => {
+  it('exports version 3 backups, rejects malformed imports without changes, and reports conflicts', async () => {
     const { travel } = await seedLibrary()
     await savePreferences({
       theme: 'dark',
@@ -332,7 +332,7 @@ describe('Saved library page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Export JSON backup' }))
     expect(
-      await screen.findByText(/Exported openlex-backup-\d{4}-\d{2}-\d{2}\.json \(backup format version 2\)/),
+      await screen.findByText(/Exported openlex-backup-\d{4}-\d{2}-\d{2}\.json \(backup format version 3\)/),
     ).toBeInTheDocument()
     expect(
       screen.getByText(/only user-owned records and normalized lexical snapshots; cached responses and custom provider endpoints or API keys are excluded/),
@@ -488,7 +488,7 @@ describe('Saved library page', () => {
     )
     expect(
       within(dataSection).getByText(
-        /Delete everything OpenLex stores in this browser: preferences including appearance and language pair, optional local profile, saved words and snapshots, collections, lookup and text translation history, cached responses, and custom translation provider settings including any stored API key\. This cannot be undone\./,
+        /Delete everything OpenLex stores in this browser: preferences including appearance and language pair, optional local profile, saved words and snapshots, collections, trainer decks, cards and review history, lookup and text translation history, cached responses, and custom translation provider settings including any stored API key\. This cannot be undone\./,
       ),
     ).toBeInTheDocument()
     await user.click(
@@ -496,7 +496,7 @@ describe('Saved library page', () => {
     )
     expect(
       await within(dataSection).findByText(
-        /Cleared all OpenLex local data in this browser, including preferences, profile, saved words, collections, history, cached responses and custom provider settings\. Appearance and language pair were reset to defaults\./,
+        /Cleared all OpenLex local data in this browser, including preferences, profile, saved words, collections, trainer decks, cards and reviews, history, cached responses and custom provider settings\. Appearance and language pair were reset to defaults\./,
       ),
     ).toBeInTheDocument()
     expect(await listSavedItems()).toEqual([])

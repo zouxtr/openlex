@@ -32,6 +32,7 @@ import {
   type PhrasebookPhrase,
 } from '../../data/phrasebook'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { isApiError, toApiError } from '../../lib/api/errors'
 import type { TranslationProvider } from '../../lib/api/providers'
 import type { SavedItemSnapshot } from '../../lib/db/schema'
@@ -115,6 +116,7 @@ function PhrasebookContent({
 }) {
   useDocumentTitle(`Phrasebook — ${source.name} to ${target.name}`)
   const generatedId = useId()
+  const online = useOnlineStatus()
   const sourceSelectId = `${generatedId}-source`
   const targetSelectId = `${generatedId}-target`
   const pack = getPhrasebookPack(pair.source)
@@ -207,9 +209,9 @@ function PhrasebookContent({
       <header className="page-header">
         <h1 className="page-title">Phrasebook</h1>
         <p className="phrasebook__lede">
-          Reusable situation phrases from curated CC0 source packs. Target phrases are generated on
-          demand by the current translation provider, cached locally, and always labelled as
-          machine translation.
+          Reusable situation phrases from curated OpenLex source packs licensed under
+          AGPL-3.0-or-later. Target phrases are generated on demand by the current translation
+          provider, cached locally, and always labelled as machine translation.
         </p>
       </header>
 
@@ -317,6 +319,7 @@ function PhrasebookContent({
                     pack={pack}
                     provider={provider}
                     job={jobs[key]}
+                    offline={!online}
                     onTranslate={() => translatePhrase(phrase)}
                   />
                 )
@@ -330,9 +333,9 @@ function PhrasebookContent({
           title={`No phrasebook source pack for ${source.name} yet`}
         >
           <p>
-            OpenLex currently includes curated CC0 source phrase packs for English and German only.
-            No phrases are invented for {source.name}. Choose a supported source language below or
-            use the text translator for free-form text.
+            OpenLex currently includes curated source phrase packs for English and German only. No
+            phrases are invented for {source.name}. Choose a supported source language below or use
+            the text translator for free-form text.
           </p>
           <ul>{supportedPackLinks}</ul>
           <p>
@@ -344,9 +347,10 @@ function PhrasebookContent({
       <ProviderSettingsForm />
 
       <p className="phrasebook__footnote">
-        Source phrases come from OpenLex&apos;s own CC0 packs and have not been verified by native
-        speakers. Generated target phrases are machine translations, not editorial content. Saved
-        phrases use the same deduplicating local library and trainer storage as dictionary items.
+        Source phrases come from OpenLex&apos;s own packs licensed under AGPL-3.0-or-later and have
+        not been verified by native speakers. Generated target phrases are machine translations,
+        not editorial content. Saved phrases use the same deduplicating local library and trainer
+        storage as dictionary items.
       </p>
     </article>
   )
@@ -380,6 +384,7 @@ function PhraseCard({
   pack,
   provider,
   job,
+  offline,
   onTranslate,
 }: {
   phrase: PhrasebookPhrase
@@ -389,6 +394,7 @@ function PhraseCard({
   pack: PhrasebookPack
   provider: TranslationProvider
   job?: PhraseJob
+  offline: boolean
   onTranslate: () => void
 }) {
   const headingId = useId()
@@ -482,7 +488,7 @@ function PhraseCard({
           Translating with {provider.attribution.name}…
         </p>
       ) : job?.status === 'error' ? (
-        <PhraseJobErrorNotice error={job.error} onRetry={onTranslate} />
+        <PhraseJobErrorNotice error={job.error} offline={offline} onRetry={onTranslate} />
       ) : (
         <div className="phrase-card__actions phrase-card__actions--translate">
           <button type="button" className="wiki-button" onClick={onTranslate}>
@@ -496,12 +502,14 @@ function PhraseCard({
 
 function PhraseJobErrorNotice({
   error,
+  offline,
   onRetry,
 }: {
   error: unknown
+  offline: boolean
   onRetry: () => void
 }) {
-  const copy = describeTextTranslationFailure(error)
+  const copy = describeTextTranslationFailure(error, offline)
   const apiError = isApiError(error) ? error : null
   const safeToRetry = copy.canRetry && apiError?.kind !== 'quota' && apiError?.kind !== 'config'
   return (

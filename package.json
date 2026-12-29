@@ -2,6 +2,7 @@
   "name": "openlex",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "A client-side, open-data dictionary and language-learning companion.",
   "type": "module",
   "scripts": {

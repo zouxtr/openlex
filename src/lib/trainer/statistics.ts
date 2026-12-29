@@ -1,6 +1,7 @@
 import type { TrainerRating, TrainerReviewRecord } from '../db/schema'
+import { DEFAULT_PREFERENCES } from '../db/preferences'
 
-export const DEFAULT_DAILY_GOAL = 20
+export const DEFAULT_DAILY_GOAL = DEFAULT_PREFERENCES.dailyGoal
 
 export interface TrainerStats {
   readonly totalReviews: number

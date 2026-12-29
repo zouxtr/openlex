@@ -232,10 +232,6 @@ a:visited {
   font-weight: 600;
 }
 
-.status-label--planned {
-  color: var(--text-muted);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

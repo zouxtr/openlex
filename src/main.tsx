@@ -2,9 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
-import { registerSW } from 'virtual:pwa-register'
 import { ApiProvidersProvider } from './app/ProviderContext'
 import { PreferencesProvider } from './app/PreferencesProvider'
+import { PwaProvider } from './app/PwaProvider'
 import { applyLegacyRedirect } from './app/legacyRedirect'
 import { appQueryClient } from './app/queryClient'
 import { routes } from './app/router'
@@ -25,13 +25,11 @@ createRoot(rootElement).render(
     <QueryClientProvider client={appQueryClient}>
       <ApiProvidersProvider providers={runtimeProviders} manageTranslationConfig>
         <PreferencesProvider>
-          <RouterProvider router={router} />
+          <PwaProvider>
+            <RouterProvider router={router} />
+          </PwaProvider>
         </PreferencesProvider>
       </ApiProvidersProvider>
     </QueryClientProvider>
   </StrictMode>,
 )
-
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  registerSW({ immediate: true })
-}

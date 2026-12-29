@@ -29,6 +29,7 @@ import {
   type LanguagePair,
 } from '../../data/languages'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { toApiError } from '../../lib/api/errors'
 import type { TranslationProvider } from '../../lib/api/providers'
 import { saveTranslationHistory } from '../../lib/db/translationHistory'
@@ -85,6 +86,7 @@ function TextTranslationForm({
   const location = useLocation()
   const { setPair } = usePreferences()
   const { translation } = useApiProviders()
+  const online = useOnlineStatus()
   const generatedId = useId()
   const sourceSelectId = `${generatedId}-source`
   const targetSelectId = `${generatedId}-target`
@@ -346,7 +348,7 @@ function TextTranslationForm({
   const characterCount = countCharacters(text)
   const activeProgress = progress
   const failure = error !== null && (status === 'error' || status === 'cancelled')
-    ? describeTextTranslationFailure(error)
+    ? describeTextTranslationFailure(error, !online)
     : null
   const displayedPair = result ? result.pair : pair
   const displayedSource = getLanguage(displayedPair.source) ?? source

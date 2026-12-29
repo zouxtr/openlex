@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { pairToSlug } from '../data/languages'
-import { isSectionPlanned, type SectionId } from '../data/navigation'
+import type { SectionId } from '../data/navigation'
 import { usePreferences } from '../app/PreferencesProvider'
 
 export type PageTabId = 'home' | 'dictionary' | 'text' | 'learn'
@@ -38,7 +38,6 @@ export function PageTabs({ active }: { active?: PageTabId }) {
       <ul>
         {TABS.map((tab) => {
           const isActive = tab.id === active
-          const planned = isSectionPlanned(tab.section)
           return (
             <li key={tab.id}>
               <Link
@@ -47,7 +46,6 @@ export function PageTabs({ active }: { active?: PageTabId }) {
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span>{tab.label}</span>
-                {planned ? <span className="tab__status">planned</span> : null}
               </Link>
             </li>
           )

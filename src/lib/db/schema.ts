@@ -8,6 +8,7 @@ export interface Preferences {
   readonly textSize: TextSizePreference
   readonly pair: LanguagePair
   readonly railCollapsed: boolean
+  readonly dailyGoal: number
 }
 
 export interface StoredPreferences {

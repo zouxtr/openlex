@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { usePreferences } from '../../app/PreferencesProvider'
 import { PageTabs } from '../../components/PageTabs'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { isApiError } from '../../lib/api/errors'
@@ -12,7 +13,7 @@ import {
 } from '../../lib/db/trainer'
 import type { TrainerCard, TrainerDeck, TrainerReviewRecord } from '../../lib/db/schema'
 import { getDeckCounts } from '../../lib/trainer/scheduler'
-import { computeTrainerStats, DEFAULT_DAILY_GOAL } from '../../lib/trainer/statistics'
+import { computeTrainerStats } from '../../lib/trainer/statistics'
 import { AddSavedCardsPanel } from './AddSavedCardsPanel'
 
 function formatError(error: unknown, fallback: string): string {
@@ -26,6 +27,7 @@ function deckReviewHref(deckId: string, mode = 'flashcard'): string {
 
 export function TrainerPage() {
   useDocumentTitle('Vocabulary trainer')
+  const { preferences } = usePreferences()
   const newDeckId = useId()
   const [decks, setDecks] = useState<TrainerDeck[]>([])
   const [cards, setCards] = useState<TrainerCard[]>([])
@@ -73,7 +75,7 @@ export function TrainerPage() {
   }
 
   const now = Date.now()
-  const stats = computeTrainerStats(reviews, now, DEFAULT_DAILY_GOAL)
+  const stats = computeTrainerStats(reviews, now, preferences.dailyGoal)
 
   return (
     <article className="wiki-page trainer-page">

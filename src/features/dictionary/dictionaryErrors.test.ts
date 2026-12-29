@@ -34,6 +34,18 @@ describe('dictionary error copy', () => {
     ).toMatchObject({ title: 'Wiktionary request timed out', canRetry: true })
   })
 
+  it('explains an uncached entry specifically while offline', () => {
+    const copy = describeDictionaryError(
+      new ApiError('network', 'fetch failed'),
+      'German',
+      'Haus',
+      true,
+    )
+    expect(copy).toMatchObject({ title: 'You are offline', canRetry: true })
+    expect(copy.message).toContain('not available in the local cache')
+    expect(copy.message).toContain('Previously viewed entries stored in this browser remain readable offline')
+  })
+
   it('uses a generic recoverable copy for unexpected provider failures', () => {
     const copy = describeDictionaryError(new Error('stack details'), 'German', 'Haus')
     expect(copy.title).toBe('Could not load the dictionary entry')

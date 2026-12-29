@@ -1,0 +1,151 @@
+.release-page__kicker {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.release-section {
+  margin: 28px 0;
+}
+
+.release-section > h2 {
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.release-section ul {
+  margin: 8px 0;
+  padding-left: 1.4rem;
+}
+
+.release-section li + li {
+  margin-top: 5px;
+}
+
+.release-table-wrap {
+  max-width: 100%;
+  margin: 12px 0;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+}
+
+.release-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.release-table th,
+.release-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.release-table th {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.release-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+
+.settings-card {
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+}
+
+.settings-card > h3,
+.settings-card > legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.settings-card__hint,
+.settings-hint {
+  margin-bottom: 9px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.settings-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.settings-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.settings-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.settings-pair .wiki-button {
+  justify-self: start;
+}
+
+.settings-goal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+
+.settings-goal .field {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.settings-goal input {
+  width: 100%;
+}
+
+.route-loading {
+  margin: 24px 0;
+  color: var(--text-muted);
+}
+
+@media (min-width: 620px) {
+  .settings-pair {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}

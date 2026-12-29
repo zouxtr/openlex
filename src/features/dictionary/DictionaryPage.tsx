@@ -13,6 +13,7 @@ import {
   type LanguagePair,
 } from '../../data/languages'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { recordLookupHistory } from '../../lib/db/lookupHistory'
 import { DictionaryEntryArticle } from './DictionaryEntryArticle'
 import { describeDictionaryError } from './dictionaryErrors'
@@ -47,6 +48,7 @@ function DictionaryLookupRoute({
   const normalizedTerm = (term ?? '').trim()
   const location = useLocation()
   const navigate = useNavigate()
+  const online = useOnlineStatus()
   const { lexical } = useApiProviders()
   const monolingual = new URLSearchParams(location.search).get('view') === 'monolingual'
 
@@ -142,7 +144,7 @@ function DictionaryLookupRoute({
   }
 
   if (query.isError || !query.data) {
-    const copy = describeDictionaryError(query.error, source.name, normalizedTerm)
+    const copy = describeDictionaryError(query.error, source.name, normalizedTerm, !online)
     const wiktionarySearchUrl = `https://en.wiktionary.org/w/index.php?search=${encodeURIComponent(
       normalizedTerm,
     )}`

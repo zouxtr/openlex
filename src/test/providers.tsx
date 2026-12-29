@@ -9,6 +9,7 @@ import { vi } from 'vitest'
 import { routes } from '../app/router'
 import { ApiProvidersProvider } from '../app/ProviderContext'
 import { PreferencesProvider } from '../app/PreferencesProvider'
+import { PwaProvider } from '../app/PwaProvider'
 import { createAppQueryClient } from '../app/queryClient'
 import { ApiError } from '../lib/api/errors'
 import type {
@@ -69,7 +70,9 @@ export function renderApp({
     <QueryClientProvider client={queryClient}>
       <ApiProvidersProvider providers={providers}>
         <PreferencesProvider>
-          <RouterProvider router={router} />
+          <PwaProvider>
+            <RouterProvider router={router} />
+          </PwaProvider>
         </PreferencesProvider>
       </ApiProvidersProvider>
     </QueryClientProvider>,

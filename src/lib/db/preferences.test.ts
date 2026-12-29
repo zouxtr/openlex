@@ -17,6 +17,7 @@ describe('preferences normalization', () => {
       textSize: 'large',
       pair: { source: 'fr', target: 'de' },
       railCollapsed: true,
+      dailyGoal: 35,
     }
     expect(normalizePreferences(input)).toEqual(input)
   })
@@ -30,6 +31,7 @@ describe('preferences normalization', () => {
         textSize: 'giant',
         pair: { source: 'fr', target: 'fr' },
         railCollapsed: 'yes',
+        dailyGoal: 0,
       }),
     ).toEqual(DEFAULT_PREFERENCES)
     expect(
@@ -44,7 +46,12 @@ describe('preferences normalization', () => {
       textSize: 'small',
       pair: { source: 'es', target: 'it' },
       railCollapsed: false,
+      dailyGoal: 20,
     })
+    expect(normalizePreferences({ dailyGoal: 501 })).toEqual(DEFAULT_PREFERENCES)
+    expect(normalizePreferences({ dailyGoal: 1.5 })).toEqual(DEFAULT_PREFERENCES)
+    expect(normalizePreferences({ dailyGoal: 1 })).toMatchObject({ dailyGoal: 1 })
+    expect(normalizePreferences({ dailyGoal: 500 })).toMatchObject({ dailyGoal: 500 })
   })
 })
 
@@ -69,6 +76,7 @@ describe('preferences persistence', () => {
       textSize: 'large',
       pair: { source: 'de', target: 'fr' },
       railCollapsed: true,
+      dailyGoal: 40,
     } as const
     await savePreferences(preferences)
     const stored = await loadPreferences()
@@ -111,6 +119,7 @@ describe('preferences persistence', () => {
       textSize: 'small',
       pair: { source: 'es', target: 'it' },
       railCollapsed: true,
+      dailyGoal: 30,
     } as const
     await savePreferences(preferences)
     await expect(loadPreferences()).resolves.toEqual(preferences)

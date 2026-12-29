@@ -49,6 +49,7 @@ const preferences: Preferences = {
   textSize: 'large',
   pair: { source: 'fr', target: 'de' },
   railCollapsed: false,
+  dailyGoal: 25,
 }
 
 const snapshot: SavedItemSnapshot = {
@@ -230,6 +231,11 @@ describe('OpenLex backup envelope', () => {
       trainerCards: [],
       trainerReviews: [],
     })
+    const { dailyGoal: _omitted, ...legacyPreferences } = preferences
+    expect(parseBackup({ ...legacy, preferences: legacyPreferences }).preferences).toEqual({
+      ...legacyPreferences,
+      dailyGoal: 20,
+    })
     expectInvalidInput(() => parseBackup({ ...legacy, extra: true }))
     expectInvalidInput(() => parseBackup({ ...legacy, version: 99 }))
   })
@@ -250,6 +256,10 @@ describe('OpenLex backup envelope', () => {
       { ...valid, preferences: { ...preferences, textSize: 'huge' } },
       { ...valid, preferences: { ...preferences, pair: { source: 'fr', target: 'fr' } } },
       { ...valid, preferences: { ...preferences, pair: { source: 'unknown', target: 'de' } } },
+      { ...valid, preferences: { ...preferences, dailyGoal: 0 } },
+      { ...valid, preferences: { ...preferences, dailyGoal: 501 } },
+      { ...valid, preferences: { ...preferences, dailyGoal: 1.5 } },
+      { ...valid, preferences: { ...preferences, dailyGoal: '20' } },
       {
         ...valid,
         savedItems: [{ ...savedRecord(), sourceUrl: 'javascript:alert(1)' }],

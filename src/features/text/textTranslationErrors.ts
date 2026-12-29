@@ -6,7 +6,10 @@ export interface TextTranslationFailureCopy {
   readonly canRetry: boolean
 }
 
-export function describeTextTranslationFailure(error: unknown): TextTranslationFailureCopy {
+export function describeTextTranslationFailure(
+  error: unknown,
+  offline = false,
+): TextTranslationFailureCopy {
   const apiError = isApiError(error) ? error : toApiError(error)
   switch (apiError.kind) {
     case 'quota':
@@ -17,6 +20,14 @@ export function describeTextTranslationFailure(error: unknown): TextTranslationF
         canRetry: false,
       }
     case 'network':
+      if (offline) {
+        return {
+          title: 'You are offline',
+          message:
+            'Translations that need new provider requests require a connection. Reconnect and retry to resume unfinished chunks and reuse locally cached results.',
+          canRetry: true,
+        }
+      }
       return {
         title: 'Translation service unreachable',
         message:

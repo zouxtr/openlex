@@ -183,6 +183,7 @@ describe('normalized saved item snapshots', () => {
       textSize: 'large',
       pair: { source: 'de', target: 'fr' },
       railCollapsed: true,
+      dailyGoal: 20,
     })
     const saved = await saveItemLocally(snapshot(), 5_000)
     expect(saved.created).toBe(true)

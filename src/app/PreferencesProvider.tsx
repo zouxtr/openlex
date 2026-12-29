@@ -19,6 +19,7 @@ import {
 } from '../data/languages'
 import {
   DEFAULT_PREFERENCES,
+  isDailyGoal,
   loadPreferences,
   savePreferences,
   type Preferences,
@@ -41,6 +42,7 @@ interface PreferencesContextValue {
   setTheme: (theme: ThemePreference) => void
   setTextSize: (textSize: TextSizePreference) => void
   setPair: (pair: LanguagePair) => void
+  setDailyGoal: (dailyGoal: number) => void
   setSourceLanguage: (code: LanguageCode) => void
   setTargetLanguage: (code: LanguageCode) => void
   swapLanguages: () => void
@@ -76,7 +78,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   )
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme)
   const [announcement, setAnnouncement] = useState('')
-  const pairChangedBeforeLoad = useRef(false)
+  const changedBeforeLoad = useRef(new Set<keyof Preferences>())
+  const loadedRef = useRef(false)
   const skipNextSaveRef = useRef(false)
 
   useEffect(() => {
@@ -100,14 +103,31 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     void loadPreferences()
       .then((stored) => {
         if (cancelled) return
-        setPreferences((current) =>
-          pairChangedBeforeLoad.current ? { ...stored, pair: current.pair } : stored,
-        )
+        loadedRef.current = true
+        const changedFields = new Set(changedBeforeLoad.current)
+        changedBeforeLoad.current.clear()
+        setPreferences((current) => {
+          let next = stored
+          if (changedFields.has('theme')) next = { ...next, theme: current.theme }
+          if (changedFields.has('textSize')) {
+            next = { ...next, textSize: current.textSize }
+          }
+          if (changedFields.has('pair')) next = { ...next, pair: current.pair }
+          if (changedFields.has('railCollapsed')) {
+            next = { ...next, railCollapsed: current.railCollapsed }
+          }
+          if (changedFields.has('dailyGoal')) {
+            next = { ...next, dailyGoal: current.dailyGoal }
+          }
+          return next
+        })
         setStorageAvailable(!isMemoryStorageFallbackActive())
         setLoaded(true)
       })
       .catch(() => {
         if (cancelled) return
+        loadedRef.current = true
+        changedBeforeLoad.current.clear()
         setStorageAvailable(false)
         setLoaded(true)
       })
@@ -134,9 +154,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const reloadPreferences = useCallback(async () => {
     const stored = await loadPreferences()
     skipNextSaveRef.current = true
-    pairChangedBeforeLoad.current = false
+    changedBeforeLoad.current.clear()
     setPreferences(stored)
     setStorageAvailable(!isMemoryStorageFallbackActive())
+  }, [])
+
+  const markChanged = useCallback((field: keyof Preferences) => {
+    if (!loadedRef.current) changedBeforeLoad.current.add(field)
   }, [])
 
   const resolvedTheme: ResolvedTheme =
@@ -162,60 +186,75 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, [announcement])
 
   const setTheme = useCallback((theme: ThemePreference) => {
+    markChanged('theme')
     setPreferences((current) => (current.theme === theme ? current : { ...current, theme }))
     setAnnouncement(themeAnnouncements[theme])
-  }, [])
+  }, [markChanged])
 
   const setTextSize = useCallback((textSize: TextSizePreference) => {
+    markChanged('textSize')
     setPreferences((current) =>
       current.textSize === textSize ? current : { ...current, textSize },
     )
     setAnnouncement(textSizeAnnouncements[textSize])
-  }, [])
+  }, [markChanged])
+
+  const setDailyGoal = useCallback((dailyGoal: number) => {
+    if (!isDailyGoal(dailyGoal)) return
+    markChanged('dailyGoal')
+    setPreferences((current) =>
+      current.dailyGoal === dailyGoal ? current : { ...current, dailyGoal },
+    )
+    setAnnouncement(
+      `Daily goal changed to ${dailyGoal} ${dailyGoal === 1 ? 'review' : 'reviews'}.`,
+    )
+  }, [markChanged])
 
   const setPair = useCallback((pair: LanguagePair) => {
     if (pair.source === pair.target) return
-    pairChangedBeforeLoad.current = true
+    markChanged('pair')
     setPreferences((current) => {
       if (current.pair.source === pair.source && current.pair.target === pair.target) {
         return current
       }
       return { ...current, pair: { source: pair.source, target: pair.target } }
     })
-  }, [])
+  }, [markChanged])
 
   const setSourceLanguage = useCallback((code: LanguageCode) => {
     if (!isLanguageCode(code)) return
-    pairChangedBeforeLoad.current = true
+    markChanged('pair')
     setPreferences((current) => {
       const pair = withSourceLanguage(current.pair, code)
       return pair === current.pair ? current : { ...current, pair }
     })
-  }, [])
+  }, [markChanged])
 
   const setTargetLanguage = useCallback((code: LanguageCode) => {
     if (!isLanguageCode(code)) return
-    pairChangedBeforeLoad.current = true
+    markChanged('pair')
     setPreferences((current) => {
       const pair = withTargetLanguage(current.pair, code)
       return pair === current.pair ? current : { ...current, pair }
     })
-  }, [])
+  }, [markChanged])
 
   const swapLanguages = useCallback(() => {
-    pairChangedBeforeLoad.current = true
+    markChanged('pair')
     setPreferences((current) => ({ ...current, pair: swapLanguagePair(current.pair) }))
-  }, [])
+  }, [markChanged])
 
   const toggleRail = useCallback(() => {
+    markChanged('railCollapsed')
     setPreferences((current) => ({ ...current, railCollapsed: !current.railCollapsed }))
-  }, [])
+  }, [markChanged])
 
   const setRailCollapsed = useCallback((railCollapsed: boolean) => {
+    markChanged('railCollapsed')
     setPreferences((current) =>
       current.railCollapsed === railCollapsed ? current : { ...current, railCollapsed },
     )
-  }, [])
+  }, [markChanged])
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
@@ -227,6 +266,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setTheme,
       setTextSize,
       setPair,
+      setDailyGoal,
       setSourceLanguage,
       setTargetLanguage,
       swapLanguages,
@@ -243,6 +283,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setTheme,
       setTextSize,
       setPair,
+      setDailyGoal,
       setSourceLanguage,
       setTargetLanguage,
       swapLanguages,

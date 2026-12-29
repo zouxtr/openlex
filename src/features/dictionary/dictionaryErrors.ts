@@ -10,6 +10,7 @@ export function describeDictionaryError(
   error: unknown,
   sourceName: string,
   term: string,
+  offline = false,
 ): DictionaryErrorCopy {
   if (isApiError(error)) {
     if (error.kind === 'not-found') {
@@ -28,6 +29,13 @@ export function describeDictionaryError(
       }
     }
     if (error.kind === 'network' || error.kind === 'timeout') {
+      if (offline && error.kind === 'network') {
+        return {
+          title: 'You are offline',
+          message: `This ${sourceName} entry for “${term}” is not available in the local cache. Reconnect to request it from Wiktionary. Previously viewed entries stored in this browser remain readable offline.`,
+          canRetry: true,
+        }
+      }
       return {
         title: error.kind === 'timeout' ? 'Wiktionary request timed out' : 'Could not reach Wiktionary',
         message:

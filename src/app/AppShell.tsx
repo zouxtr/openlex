@@ -2,23 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { usePreferences } from './PreferencesProvider'
 import { AppErrorBoundary } from './AppErrorBoundary'
+import { PwaUpdateNotice } from './PwaProvider'
 import { AppearanceMenu } from '../components/AppearanceMenu'
 import { Brand } from '../components/Brand'
 import { CloseIcon, MenuIcon } from '../components/Icons'
 import { LocalStorageWarning } from '../components/LocalStorageWarning'
+import { OfflineNotice } from '../components/OfflineNotice'
 import { SearchForm } from '../components/SearchForm'
 import { parsePairSlug, pairToSlug } from '../data/languages'
-import {
-  NAVIGATION_GROUPS,
-  isSectionPlanned,
-  resolveNavigationHref,
-} from '../data/navigation'
+import { NAVIGATION_GROUPS, resolveNavigationHref } from '../data/navigation'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useOnlineStatus } from '../hooks/useOnlineStatus'
 
 const DESKTOP_QUERY = '(min-width: 900px)'
 
 export function AppShell() {
   const location = useLocation()
+  const online = useOnlineStatus()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const {
     preferences,
@@ -165,7 +165,6 @@ export function AppShell() {
                 <ul className="sidebar__list">
                   {group.items.map((item) => {
                     const to = resolveNavigationHref(item.to, pairSlug)
-                    const planned = isSectionPlanned(item.id)
                     return (
                       <li key={item.id}>
                         <NavLink
@@ -176,7 +175,6 @@ export function AppShell() {
                           }
                         >
                           <span>{item.label}</span>
-                          {planned ? <span className="nav-link__status">planned</span> : null}
                         </NavLink>
                       </li>
                     )
@@ -192,6 +190,8 @@ export function AppShell() {
           inert={mobileDrawerOpen ? true : undefined}
         >
           <main id="main-content" className="content" tabIndex={-1}>
+            {online ? null : <OfflineNotice />}
+            <PwaUpdateNotice />
             <LocalStorageWarning />
             <AppErrorBoundary resetKey={location.pathname}>
               <Outlet />

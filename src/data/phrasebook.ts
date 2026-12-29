@@ -36,12 +36,12 @@ export interface PhrasebookPhrase {
 }
 
 const PHRASEBOOK_LICENSE = {
-  licenseName: 'CC0 1.0 Universal (Public Domain Dedication)',
-  licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  licenseName: 'GNU Affero General Public License v3.0 or later',
+  licenseUrl: 'https://www.gnu.org/licenses/agpl-3.0.html',
 } as const
 
 const PHRASEBOOK_NOTICE =
-  'OpenLex source phrase pack. The original source phrases are dedicated to the public domain under CC0 1.0. They are not PONS content and have not been verified by native speakers. Generated target phrases are machine translations.'
+  'OpenLex source phrase pack. The original source phrases are licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later) as part of the OpenLex project. They are not PONS content and have not been verified by native speakers. Generated target phrases are machine translations.'
 
 export const PHRASEBOOK_CATEGORIES: readonly PhrasebookCategory[] = Object.freeze([
   {

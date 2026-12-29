@@ -14,6 +14,7 @@ const STATUS_ROWS = [
   ['Conjugation', 'Ready'],
   ['Saved library and history', 'Ready'],
   ['Vocabulary trainer', 'Ready'],
+  ['Settings, backup and offline tools', 'Ready'],
 ] as const
 
 export function HomePage() {
@@ -37,7 +38,9 @@ export function HomePage() {
         translator and the English/German phrasebook source packs use MyMemory by default, with an
         optional LibreTranslate-compatible endpoint configured locally. Saved words, collections,
         lookup history, versioned local backup/restore and a local vocabulary trainer with
-        spaced-repetition review are available. OpenLex is not affiliated with PONS or Wikipedia.
+        spaced-repetition review are available. Settings cover appearance, default language pair,
+        daily goal, provider configuration and local data; the app shell and cached entries work
+        offline. OpenLex is not affiliated with PONS or Wikipedia.
       </Notice>
 
       <section className="home-search" aria-labelledby="home-search-heading">
@@ -57,9 +60,9 @@ export function HomePage() {
           <h2 id="about-project-heading">About the project</h2>
           <p>
             OpenLex is a client-side reading and language-learning application. Its dictionary and
-            translation layer is being built against public, attributable sources rather than a
-            private PONS corpus. Where a source provides dictionary evidence, that evidence will be
-            shown separately from clearly labelled machine translation.
+            translation layer uses public, attributable sources rather than a private PONS corpus.
+            Where a source provides dictionary evidence, it is shown separately from clearly labelled
+            machine translation.
           </p>
           <p>
             History, saved words, appearance settings and vocabulary training decks, cards and
@@ -74,11 +77,11 @@ export function HomePage() {
             that provide conjugation or declension tables, and the dictionary directory lists
             only pairs the configured providers can attempt. The text translator provides
             chunked, cancellable machine translation with optional browser voice input, and the
-            phrasebook generates cached machine translations from curated CC0 English and German
-            source packs. The vocabulary trainer turns saved senses, examples and phrases into
+            phrasebook generates cached machine translations from curated AGPL-3.0-or-later
+            English and German source packs. The vocabulary trainer turns saved senses, examples and phrases into
             local decks reviewed with flashcard, multiple-choice, typed-answer and available-audio
-            modes. Sections marked <span className="inline-status">planned</span> explain their
-            status honestly rather than presenting unfinished features as available.
+            modes. Settings, source and licence notes and offline behavior are available alongside
+            the main tools; missing data is explained honestly rather than invented.
           </p>
         </section>
 
@@ -97,15 +100,7 @@ export function HomePage() {
                 <tr key={area}>
                   <td>{area}</td>
                   <td>
-                    <span
-                      className={
-                        status === 'Ready'
-                          ? 'status-label status-label--ready'
-                          : 'status-label status-label--planned'
-                      }
-                    >
-                      {status}
-                    </span>
+                    <span className="status-label status-label--ready">{status}</span>
                   </td>
                 </tr>
               ))}
@@ -125,22 +120,22 @@ export function HomePage() {
           <section aria-labelledby="principle-sources">
             <h3 id="principle-sources">Public sources</h3>
             <p>
-              The planned data layer uses browser-callable public interfaces, credits its upstream
-              sources, and keeps the provider's limits visible. No PONS text or marks are used.
+              The data layer uses browser-callable public interfaces, credits its upstream sources,
+              and keeps the provider's limits visible. No PONS text or marks are used.
             </p>
           </section>
           <section aria-labelledby="principle-local">
             <h3 id="principle-local">Local by default</h3>
             <p>
-              Personal preferences and future study data belong to this browser profile. There is no
+              Personal preferences and study data belong to this browser profile. There is no
               sign-in, remote profile, advertising identifier or analytics script.
             </p>
           </section>
           <section aria-labelledby="principle-honest">
             <h3 id="principle-honest">Clear about quality</h3>
             <p>
-              Dictionary evidence and machine translation will carry different labels. Missing data
-              will produce an explanation and a source link, never invented content.
+              Dictionary evidence and machine translation carry different labels. Missing data
+              produces an explanation and a source link, never invented content.
             </p>
           </section>
         </div>

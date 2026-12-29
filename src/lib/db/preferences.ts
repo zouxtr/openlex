@@ -22,9 +22,22 @@ export const DEFAULT_PREFERENCES: Preferences = Object.freeze({
   textSize: 'standard',
   pair: DEFAULT_PAIR,
   railCollapsed: false,
+  dailyGoal: 20,
 })
 
+export const MIN_DAILY_GOAL = 1
+export const MAX_DAILY_GOAL = 500
+
 const PREFERENCES_KEY = 'current'
+
+export function isDailyGoal(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= MIN_DAILY_GOAL &&
+    value <= MAX_DAILY_GOAL
+  )
+}
 
 export function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'light' || value === 'dark' || value === 'system'
@@ -41,6 +54,7 @@ export function normalizePreferences(input: unknown): Preferences {
     textSize?: unknown
     pair?: unknown
     railCollapsed?: unknown
+    dailyGoal?: unknown
   }
   return {
     theme: isThemePreference(candidate.theme) ? candidate.theme : DEFAULT_PREFERENCES.theme,
@@ -54,6 +68,9 @@ export function normalizePreferences(input: unknown): Preferences {
       typeof candidate.railCollapsed === 'boolean'
         ? candidate.railCollapsed
         : DEFAULT_PREFERENCES.railCollapsed,
+    dailyGoal: isDailyGoal(candidate.dailyGoal)
+      ? candidate.dailyGoal
+      : DEFAULT_PREFERENCES.dailyGoal,
   }
 }
 
@@ -63,7 +80,11 @@ export async function loadPreferences(): Promise<Preferences> {
   return normalizePreferences(stored.value)
 }
 
-export async function savePreferences(preferences: Preferences): Promise<void> {
+export type PreferencesInput = Omit<Preferences, 'dailyGoal'> & {
+  readonly dailyGoal?: number
+}
+
+export async function savePreferences(preferences: PreferencesInput): Promise<void> {
   const normalized = normalizePreferences(preferences)
   const record: StoredPreferences = { version: 1, value: normalized }
   await localStorePut('preferences', PREFERENCES_KEY, record)

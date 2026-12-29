@@ -1,7 +1,12 @@
 import { z } from 'zod'
 import { isLanguageCode, type LanguageCode } from '../../data/languages'
 import { ApiError } from '../api/errors'
-import { DEFAULT_PREFERENCES, normalizePreferences } from './preferences'
+import {
+  DEFAULT_PREFERENCES,
+  MAX_DAILY_GOAL,
+  MIN_DAILY_GOAL,
+  normalizePreferences,
+} from './preferences'
 import { isTrustedWikimediaMediaUrl } from '../lexical/sanitize'
 import { listCollections, normalizeCollectionRecord } from './collections'
 import { loadLocalProfile, normalizeLocalProfile } from './profile'
@@ -54,6 +59,7 @@ const preferencesSchema = z.strictObject({
   textSize: z.enum(['small', 'standard', 'large']),
   pair: pairSchema,
   railCollapsed: z.boolean(),
+  dailyGoal: z.number().int().min(MIN_DAILY_GOAL).max(MAX_DAILY_GOAL).optional(),
 })
 
 const timestampSchema = z.number().int().nonnegative()
@@ -273,7 +279,11 @@ function assertUnique(values: readonly string[], label: string): void {
   }
 }
 
-function normalizeBackupV3(input: z.infer<typeof backupSchema>): OpenLexBackupV3 {
+function normalizeBackupV3(
+  input: Omit<z.infer<typeof backupSchema>, 'preferences'> & {
+    readonly preferences: unknown
+  },
+): OpenLexBackupV3 {
   const profile = input.profile ? normalizeLocalProfile(input.profile) : null
   const collections = input.collections.map((collection) =>
     normalizeCollectionRecord(collection),
@@ -338,7 +348,7 @@ function normalizeBackupV3(input: z.infer<typeof backupSchema>): OpenLexBackupV3
     format: 'openlex-backup',
     version: 3,
     exportedAt: input.exportedAt,
-    preferences: input.preferences,
+    preferences: normalizePreferences(input.preferences),
     profile,
     collections,
     savedItems,

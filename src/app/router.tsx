@@ -4,11 +4,9 @@ import { RouteErrorPage } from './RouteErrorPage'
 import { HomePage } from '../features/home/HomePage'
 import { RecentPage } from '../features/history/RecentPage'
 import { LibraryPage } from '../features/library/LibraryPage'
-import {
-  AboutRoute,
-  SettingsRoute,
-  SourcesRoute,
-} from '../features/planned/PlannedRoutes'
+import { AboutPage } from '../features/about/AboutPage'
+import { SourcesPage } from '../features/sources/SourcesPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
 import { DeckPage } from '../features/trainer/DeckPage'
 import { ReviewPage } from '../features/trainer/ReviewPage'
 import { TrainerPage } from '../features/trainer/TrainerPage'
@@ -40,9 +38,9 @@ export const routes: RouteObject[] = [
       { path: 'learn/decks/:deckId', element: <DeckPage /> },
       { path: 'recent', element: <RecentPage /> },
       { path: 'saved', element: <LibraryPage /> },
-      { path: 'about', element: <AboutRoute /> },
-      { path: 'sources', element: <SourcesRoute /> },
-      { path: 'settings', element: <SettingsRoute /> },
+      { path: 'about', element: <AboutPage /> },
+      { path: 'sources', element: <SourcesPage /> },
+      { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

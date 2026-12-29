@@ -9,6 +9,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
+    ...(process.env.OPENLEX_LIVE === '1'
+      ? { launchOptions: { args: ['--disable-ipv6'] } }
+      : {}),
   },
   webServer: {
     command: 'npm run build && npm run preview',

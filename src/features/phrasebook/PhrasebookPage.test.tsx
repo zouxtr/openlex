@@ -22,7 +22,7 @@ describe('phrasebook workspace', () => {
     await closeOpenLexDatabase()
   })
 
-  it('shows categories, phrase packs, attribution and CC0 licence details', async () => {
+  it('shows categories, phrase packs, attribution and AGPL licence details', async () => {
     const user = userEvent.setup()
     const { router } = renderApp({
       initialEntries: ['/phrasebook/english-german'],
@@ -33,11 +33,11 @@ describe('phrasebook workspace', () => {
     expect(screen.getByText('English source phrases')).toBeInTheDocument()
     expect(screen.getByText(/OpenLex English phrasebook source pack/)).toBeInTheDocument()
     const licence = screen.getByRole('link', {
-      name: 'CC0 1.0 Universal (Public Domain Dedication)',
+      name: 'GNU Affero General Public License v3.0 or later',
     })
-    expect(licence).toHaveAttribute('href', 'https://creativecommons.org/publicdomain/zero/1.0/')
+    expect(licence).toHaveAttribute('href', 'https://www.gnu.org/licenses/agpl-3.0.html')
     expect(
-      screen.getByText(/The original source phrases are dedicated to the public domain under CC0/),
+      screen.getByText(/The original source phrases are licensed under the GNU Affero General Public License/),
     ).toBeInTheDocument()
     expect(screen.getByText(/not PONS content/)).toBeInTheDocument()
 
@@ -81,7 +81,7 @@ describe('phrasebook workspace', () => {
       screen.getByText('No phrasebook source pack for French yet'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/curated CC0 source phrase packs for English and German only/),
+      screen.getByText(/curated source phrase packs for English and German only/),
     ).toBeInTheDocument()
     expect(container.querySelectorAll('.phrase-card')).toHaveLength(0)
     const englishPack = screen.getByRole('link', { name: 'English phrases to German' })

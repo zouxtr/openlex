@@ -70,13 +70,10 @@ test('home shell is honest, responsive and accessible', async ({ page }, testInf
     await expect(headerSearch.getByRole('button', { name: /Change language pair/ })).toBeVisible()
   }
 
-  await expect(page.locator('.nav-link__status').first()).toHaveText('planned')
+  await expect(page.locator('.nav-link__status')).toHaveCount(0)
   await expect(
-    page.locator('.sidebar__list a', { hasText: 'Recent lookups' }).locator('.nav-link__status'),
-  ).toHaveCount(0)
-  await expect(
-    page.locator('.sidebar__list a', { hasText: 'Saved words' }).locator('.nav-link__status'),
-  ).toHaveCount(0)
+    page.locator('.sidebar__list a', { hasText: 'Settings' }),
+  ).toHaveAttribute('href', '/settings')
   await expect(page.locator('.page-tabs .tab.is-active')).toContainText('Main page')
   await expectNoHorizontalOverflow(page)
   await analyzeAccessibility(page)
@@ -250,19 +247,20 @@ test('unknown routes, malformed pairs and unknown languages give useful states',
   await expect(page.getByRole('heading', { level: 1, name: 'Language not found' })).toBeVisible()
 })
 
-test('planned section routes render honest status notices at their real addresses', async ({
+test('about, sources and settings render real content at their addresses', async ({
   page,
 }) => {
   const routes = [
-    ['/about', /About OpenLex/],
-    ['/sources', /Sources and licences/],
-    ['/settings', /Settings/],
+    ['/about', /About OpenLex/, /Not affiliated with PONS or Wikimedia/],
+    ['/sources', /Sources and licences/, /Wiktionary — dictionary evidence/],
+    ['/settings', /Settings/, /Appearance/],
   ] as const
 
-  for (const [path, heading] of routes) {
+  for (const [path, heading, expectedText] of routes) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
-    await expect(page.getByText('Not connected yet')).toBeVisible()
+    await expect(page.getByText(expectedText).first()).toBeVisible()
+    await expect(page.getByText('Not connected yet')).toHaveCount(0)
     await expectNoHorizontalOverflow(page)
   }
 })
@@ -306,7 +304,7 @@ test('PWA manifest and service worker work, including an offline deep-link shell
     await expect(
       page.getByRole('heading', { level: 1, name: 'offline-shell' }),
     ).toBeVisible()
-    await expect(page.getByText('Could not reach Wiktionary')).toBeVisible()
+    await expect(page.getByText(/not available in the local cache/)).toBeVisible()
   } finally {
     await context.setOffline(false)
   }

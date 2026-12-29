@@ -170,8 +170,8 @@ test('phrasebook shows attribution, translates on demand, caches after reload an
   await expect(page.getByRole('heading', { level: 1, name: 'Phrasebook' })).toBeVisible()
   await expect(page.getByText('English source phrases')).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'CC0 1.0 Universal (Public Domain Dedication)' }),
-  ).toHaveAttribute('href', 'https://creativecommons.org/publicdomain/zero/1.0/')
+    page.getByRole('link', { name: 'GNU Affero General Public License v3.0 or later' }),
+  ).toHaveAttribute('href', 'https://www.gnu.org/licenses/agpl-3.0.html')
   await expect(page.getByText(/not PONS content/)).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Phrasebook categories' })).toBeVisible()
 

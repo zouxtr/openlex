@@ -53,16 +53,6 @@ export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
   },
 ]
 
-const PLANNED_SECTIONS = new Set<SectionId>([
-  'about',
-  'sources',
-  'settings',
-])
-
-export function isSectionPlanned(section: SectionId): boolean {
-  return PLANNED_SECTIONS.has(section)
-}
-
 export function resolveNavigationHref(template: string, pairSlug: string): string {
   return template.replaceAll(':source-:target', pairSlug)
 }

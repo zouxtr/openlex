@@ -366,6 +366,7 @@ describe('Saved library page', () => {
         textSize: 'small',
         pair: { source: 'es', target: 'it' },
         railCollapsed: true,
+        dailyGoal: 30,
       },
       profile: { version: 1, displayName: 'Backup profile', updatedAt: 9_000 },
       collections: [

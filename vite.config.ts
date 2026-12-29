@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       injectRegister: null,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', '404.html'],
       manifest: {
@@ -46,6 +46,51 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](?:react|react-dom|scheduler|react-router|react-router-dom)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'query-vendor',
+              test: /node_modules[\\/]@tanstack[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'zod-vendor',
+              test: /node_modules[\\/]zod[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'sanitize-vendor',
+              test: /node_modules[\\/]dompurify[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'language-detect-vendor',
+              test: /node_modules[\\/](?:franc-min|franc)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'storage-vendor',
+              test: /node_modules[\\/]idb[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vendor',
+              test: /node_modules[\\/]/,
+              priority: 10,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,
